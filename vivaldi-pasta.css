@@ -1,182 +1,243 @@
 /* ==========================================================================
-   VivaldiPasta — Zen Browser-style Space & Folders for Vivaldi Vertical Tabs
-   Posicionado abaixo dos apps fixados (pinned tabs) e acima das abas normais.
+   VivaldiPasta v2 — True Zen Browser Sidebar & Tab Folders for Vivaldi
+   Essentials (Apps Fixados) -> 💫 Space & Pastas de Abas Reais -> Abas -> +
    ========================================================================== */
 
 :root {
   --vp-css-loaded: 1;
 }
 
-/* Só exibe no modo de abas laterais (Esquerda ou Direita) */
-#vp-space-root {
+/* Oculta completamente no modo de abas horizontais (Topo / Base) */
+#vp-zen-sidebar {
   display: none;
   box-sizing: border-box;
   font-family: inherit;
-  font-size: 12.5px;
-  /* Herda a cor real da barra de abas do Vivaldi (funciona em tema claro, escuro e accent) */
+  font-size: 13px;
   color: inherit;
   user-select: none;
   -webkit-user-select: none;
   -webkit-app-region: no-drag !important;
   pointer-events: auto !important;
 
-  /* Tokens adaptativos baseados em currentColor (zero texto branco em tema claro!) */
-  --vp-radius: var(--radiusHalf, 6px);
-  --vp-radius-sm: 4px;
-  --vp-transition: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --vp-max-height: 44vh;
+  /* Tokens adaptativos baseados na cor nativa da barra lateral do Vivaldi */
+  --vp-radius: var(--radiusHalf, 8px);
+  --vp-radius-sm: 5px;
+  --vp-transition: 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --vp-fg: currentColor;
-  --vp-fg-muted: color-mix(in srgb, currentColor 65%, transparent);
+  --vp-fg-muted: color-mix(in srgb, currentColor 62%, transparent);
+  --vp-fg-subtle: color-mix(in srgb, currentColor 42%, transparent);
+  --vp-bg-card: color-mix(in srgb, currentColor 7%, transparent);
   --vp-bg-hover: color-mix(in srgb, currentColor 9%, transparent);
-  --vp-bg-active: color-mix(in srgb, currentColor 16%, transparent);
-  --vp-border: color-mix(in srgb, currentColor 16%, transparent);
-  --vp-accent: var(--colorHighlightBg, var(--colorAccentBg, #6366f1));
+  --vp-bg-active: color-mix(in srgb, currentColor 15%, transparent);
+  --vp-border: color-mix(in srgb, currentColor 14%, transparent);
+  --vp-accent: var(--colorHighlightBg, var(--colorAccentBg, #7c83ff));
   --vp-accent-fg: var(--colorHighlightFg, #ffffff);
-  --vp-surface: var(--colorBg, #25262c);
-  --vp-surface-elevated: var(--colorBgLight, var(--colorBg, #2c2d34));
+  --vp-surface: var(--colorBg, #1e1f24);
+  --vp-surface-elevated: var(--colorBgLight, var(--colorBg, #272830));
   --vp-danger: #ef4444;
-  --vp-pdf: #ef4444;
-  --vp-open-dot: #10b981;
+  --vp-pdf: #f87171;
+  --vp-open-dot: #34d399;
 }
 
-#vp-space-root * {
+#vp-zen-sidebar *,
+#vp-zen-sidebar *::before,
+#vp-zen-sidebar *::after {
+  box-sizing: border-box;
   -webkit-app-region: no-drag;
 }
 
-#browser:is(.tabs-left, .tabs-right) #vp-space-root,
-#tabs-container:is(.left, .right) #vp-space-root {
+/* No modo de abas laterais (Esquerda ou Direita), substitui visualmente a lista nativa
+   sem mutar nenhum nó gerenciado pelo React dentro de .resize / .tab-strip */
+#browser:is(.tabs-left, .tabs-right) #tabs-container.vp-zen-active {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+#browser:is(.tabs-left, .tabs-right) #tabs-container.vp-zen-active > :not(#vp-zen-sidebar):not(.sync-and-trash-container) {
+  display: none !important;
+}
+
+#browser:is(.tabs-left, .tabs-right) #tabs-container.vp-zen-active > #vp-zen-sidebar {
+  display: flex !important;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  padding: 6px 7px 6px 7px;
+  gap: 6px;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   ZONA 1: Essentials (Apps Fixados — Grade Compacta estilo Zen Browser)
+   -------------------------------------------------------------------------- */
+.vp-essentials-wrap {
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
+  gap: 4px;
+  border-radius: var(--vp-radius);
+  transition: background var(--vp-transition), box-shadow var(--vp-transition);
 }
 
-/* --------------------------------------------------------------------------
-   Modo 1 (Vivaldi 7.6+ / 8.x — Sibling Mode direto em #tabs-container)
-   Fica fora da .tab-strip e sem mexer em .resize (100% clicável, sem scroll).
-   -------------------------------------------------------------------------- */
-#browser:is(.tabs-left, .tabs-right) #tabs-container > #vp-space-root.vp-sibling-mode,
-#tabs-container:is(.left, .right) > #vp-space-root.vp-sibling-mode {
+.vp-essentials-wrap.vp-essentials-empty {
+  min-height: 0;
+}
+
+.vp-essentials-wrap.vp-essentials-empty.vp-dragging-tab {
+  min-height: 36px;
+  border: 1px dashed var(--vp-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--vp-fg-muted);
+}
+
+.vp-essentials-wrap.vp-drag-over {
+  background: color-mix(in srgb, var(--vp-accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--vp-accent);
+  padding: 3px;
+}
+
+.vp-essentials-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+  gap: 6px;
+}
+
+.vp-essential-tile {
   position: relative;
-  flex: 0 0 auto;
-  width: auto;
-  margin: 4px 6px 6px 6px;
-  z-index: 5;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--vp-bg-card);
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--vp-transition), border-color var(--vp-transition), transform 110ms ease, opacity var(--vp-transition);
 }
 
-/* --------------------------------------------------------------------------
-   Modo 2 (Vivaldi clássico onde abas fixadas ficam dentro da .tab-strip)
-   -------------------------------------------------------------------------- */
-#browser:is(.tabs-left, .tabs-right) #tabs-container:has(.tab-strip.vp-abs-mode) > .resize {
-  flex: 1 1 auto !important;
-  max-height: none !important;
+.vp-essential-tile:hover {
+  background: var(--vp-bg-hover);
 }
 
-#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode #vp-space-root {
+.vp-essential-tile.vp-active {
+  background: var(--vp-bg-active);
+  border-color: color-mix(in srgb, currentColor 22%, transparent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.vp-essential-tile.vp-discarded {
+  opacity: 0.65;
+}
+
+.vp-essential-tile.vp-drag-before {
+  box-shadow: inset 3px 0 0 0 var(--vp-accent);
+}
+
+.vp-essential-tile.vp-drag-after {
+  box-shadow: inset -3px 0 0 0 var(--vp-accent);
+}
+
+.vp-essential-tile .vp-favicon-img {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+.vp-essential-tile .vp-type-svg {
+  width: 20px;
+  height: 20px;
+}
+
+.vp-essential-audio {
   position: absolute;
-  top: var(--vp-space-top, 4px);
-  left: 4px;
+  top: 4px;
   right: 4px;
-  z-index: 3;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--vp-surface-elevated);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vp-fg);
 }
 
-#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > span > .tab-position:not(.is-pinned),
-#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .tab-position:not(.is-pinned),
-#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .toolbar-tabbar-after,
-#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .newtab,
-#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .button-toolbar.newtab {
-  margin-top: var(--vp-space-offset, 0px) !important;
-  transition: margin-top 140ms ease-out;
-}
-
-#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .separator {
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-#vp-scroll-spacer {
-  position: absolute;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  pointer-events: none;
-  visibility: hidden;
+.vp-essential-audio svg {
+  width: 10px;
+  height: 10px;
 }
 
 /* --------------------------------------------------------------------------
-   Modo 3 (Compatibilidade com mods CSS que usam flex/grid na .tab-strip)
+   ÁREA ROLÁVEL ÚNICA (Space + Pastas + Divisor Clear + Abas Normais + Nova Aba)
+   Scroll único e fluido — exatamente como o Zen Browser!
    -------------------------------------------------------------------------- */
-#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-flow-mode #vp-space-root {
-  position: relative;
-  width: calc(100% - 8px);
-  margin: 4px 4px 6px 4px;
-  grid-column: 1 / -1;
-  flex: 0 0 auto;
-}
-
-/* --------------------------------------------------------------------------
-   Container do "Space" (estética fiel ao Zen Browser)
-   -------------------------------------------------------------------------- */
-#vp-space-root {
-  border-top: none;
-  border-bottom: 1px solid var(--vp-border);
-  padding: 2px 0 8px 0;
+.vp-scroll-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
   gap: 2px;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vp-bg-active) transparent;
+}
+
+.vp-scroll-area::-webkit-scrollbar {
+  width: 4px;
+}
+
+.vp-scroll-area::-webkit-scrollbar-track {
   background: transparent;
 }
 
-#vp-space-root.vp-is-collapsed {
-  padding: 2px 0 6px 0;
+.vp-scroll-area::-webkit-scrollbar-thumb {
+  background: var(--vp-bg-active);
+  border-radius: 999px;
 }
 
-/* Cabeçalho do Space (💫 Space) */
+/* --------------------------------------------------------------------------
+   ZONA 2: 💫 Space & Pastas Zen (Abas Fixadas em Pastas)
+   -------------------------------------------------------------------------- */
+.vp-space-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .vp-space-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: 6px;
   height: 30px;
-  padding: 0 6px;
+  padding: 0 7px;
   border-radius: var(--vp-radius);
   cursor: pointer;
-  transition: background var(--vp-transition);
+  transition: background var(--vp-transition), box-shadow var(--vp-transition);
 }
 
 .vp-space-header:hover {
   background: var(--vp-bg-hover);
 }
 
+.vp-space-header.vp-drag-over {
+  background: color-mix(in srgb, var(--vp-accent) 18%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--vp-accent);
+}
+
 .vp-space-title-group {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
   flex: 1;
-}
-
-.vp-chevron {
-  width: 12px;
-  height: 12px;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--vp-fg-muted);
-  opacity: 0;
-  margin-left: -2px;
-  transition: transform var(--vp-transition), opacity var(--vp-transition), color var(--vp-transition);
-}
-
-.vp-space-header:hover .vp-chevron,
-#vp-space-root.vp-is-collapsed > .vp-space-header .vp-chevron {
-  opacity: 0.85;
-}
-
-.vp-chevron svg {
-  width: 11px;
-  height: 11px;
-}
-
-.vp-is-collapsed > .vp-space-header .vp-chevron {
-  transform: rotate(-90deg);
 }
 
 .vp-space-icon {
@@ -193,8 +254,6 @@
 .vp-space-name {
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
   color: var(--vp-fg-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -205,31 +264,66 @@
   color: var(--vp-fg);
 }
 
+.vp-chevron {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vp-fg-muted);
+  opacity: 0;
+  transition: transform var(--vp-transition), opacity var(--vp-transition);
+}
+
+.vp-space-header:hover .vp-chevron,
+.vp-space-section.vp-space-collapsed .vp-space-header .vp-chevron {
+  opacity: 0.85;
+}
+
+.vp-space-section.vp-space-collapsed .vp-space-header .vp-chevron {
+  transform: rotate(-90deg);
+}
+
+.vp-chevron svg {
+  width: 11px;
+  height: 11px;
+}
+
 .vp-space-count {
   font-size: 10px;
   line-height: 1;
-  padding: 2px 5px;
+  padding: 2px 6px;
   border-radius: 999px;
-  background: var(--vp-bg-hover);
+  background: var(--vp-bg-card);
   color: var(--vp-fg-muted);
   flex-shrink: 0;
 }
 
-/* Botões de ação discretos no cabeçalho (aparecem ao passar o mouse, igual Zen) */
-.vp-actions {
+.vp-space-actions {
   display: flex;
   align-items: center;
   gap: 2px;
-  flex-shrink: 0;
   opacity: 0.35;
   transition: opacity var(--vp-transition);
 }
 
-.vp-space-header:hover .vp-actions,
-.vp-space-header:focus-within .vp-actions {
+.vp-space-header:hover .vp-space-actions,
+.vp-space-header:focus-within .vp-space-actions {
   opacity: 1;
 }
 
+.vp-space-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vp-space-section.vp-space-collapsed .vp-space-body {
+  display: none;
+}
+
+/* Botões de ícone discretos */
 .vp-icon-btn {
   appearance: none;
   border: none;
@@ -243,7 +337,8 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background var(--vp-transition), color var(--vp-transition), opacity var(--vp-transition);
+  flex-shrink: 0;
+  transition: background var(--vp-transition), color var(--vp-transition);
 }
 
 .vp-icon-btn:hover {
@@ -262,69 +357,37 @@
   pointer-events: none;
 }
 
-/* Corpo rolável do Space (só mostra scroll se tiver muitas pastas) */
-.vp-space-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: var(--vp-max-height);
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 2px 0;
-  scrollbar-width: thin;
-  scrollbar-color: var(--vp-bg-active) transparent;
-}
-
-.vp-space-body::-webkit-scrollbar {
-  width: 4px;
-}
-
-.vp-space-body::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.vp-space-body::-webkit-scrollbar-thumb {
-  background: var(--vp-bg-active);
-  border-radius: 999px;
-}
-
-#vp-space-root.vp-is-collapsed .vp-space-body {
-  display: none;
-}
-
-/* Estado vazio compacto e elegante */
-.vp-empty-state {
+/* Estado vazio discreto do Space */
+.vp-empty-drop {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 6px 8px;
-  margin: 2px 2px 0 2px;
+  height: 30px;
+  padding: 0 9px;
   border: 1px dashed var(--vp-border);
   border-radius: var(--vp-radius);
   font-size: 11.5px;
   color: var(--vp-fg-muted);
-  line-height: 1.3;
   cursor: pointer;
   transition: border-color var(--vp-transition), background var(--vp-transition), color var(--vp-transition);
 }
 
-.vp-empty-state:hover,
-.vp-empty-state.vp-drag-over {
+.vp-empty-drop:hover,
+.vp-empty-drop.vp-drag-over {
   border-color: var(--vp-accent);
-  background: var(--vp-bg-hover);
+  background: color-mix(in srgb, var(--vp-accent) 12%, transparent);
   color: var(--vp-fg);
 }
 
-.vp-empty-state svg {
-  width: 13px;
-  height: 13px;
+.vp-empty-drop svg {
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
-  opacity: 0.85;
 }
 
 /* --------------------------------------------------------------------------
-   Pastas (Folders) estilo Zen Browser (ícone vazado limpo, sem seta extra)
+   Pastas Zen (Folders)
    -------------------------------------------------------------------------- */
 .vp-folder {
   display: flex;
@@ -335,7 +398,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  height: 32px;
+  height: 33px;
   padding: 0 7px;
   border-radius: var(--vp-radius);
   cursor: pointer;
@@ -347,9 +410,17 @@
   background: var(--vp-bg-hover);
 }
 
-.vp-folder-row.vp-drag-over {
-  background: color-mix(in srgb, var(--vp-accent) 18%, transparent);
+.vp-folder-row.vp-drag-inside {
+  background: color-mix(in srgb, var(--vp-accent) 20%, transparent);
   box-shadow: inset 0 0 0 1.5px var(--vp-accent);
+}
+
+.vp-folder-row.vp-drag-before {
+  box-shadow: inset 0 2px 0 0 var(--vp-accent);
+}
+
+.vp-folder-row.vp-drag-after {
+  box-shadow: inset 0 -2px 0 0 var(--vp-accent);
 }
 
 .vp-folder-icon {
@@ -360,7 +431,7 @@
   align-items: center;
   justify-content: center;
   color: var(--vp-folder-color, var(--vp-fg));
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
 .vp-folder-icon svg {
@@ -379,13 +450,10 @@
   color: var(--vp-fg);
 }
 
-.vp-folder-badge {
-  font-size: 10px;
-  color: var(--vp-fg-muted);
-  padding: 1px 4px;
-  border-radius: 999px;
+.vp-folder-count {
+  font-size: 10.5px;
+  color: var(--vp-fg-subtle);
   flex-shrink: 0;
-  opacity: 0.7;
 }
 
 .vp-folder-row .vp-row-actions {
@@ -400,79 +468,150 @@
   display: flex;
 }
 
-.vp-folder-row:hover .vp-folder-badge {
+.vp-folder-row:hover .vp-folder-count {
   display: none;
 }
 
-/* Conteúdo da pasta com recuo limpo igual ao Zen Browser */
+/* Filhos da pasta com recuo limpo igual ao Zen Browser */
 .vp-folder-children {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-left: 14px;
+  padding-left: 16px;
   margin-top: 1px;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
-.vp-folder.vp-folder-collapsed > .vp-folder-children {
+/* Quando a pasta está recolhida, oculta subpastas e abas inativas,
+   MAS mantém a aba ATIVA (ou tocando áudio) visível abaixo — igual ao Zen Browser! */
+.vp-folder.vp-folder-collapsed > .vp-folder-children > .vp-folder,
+.vp-folder.vp-folder-collapsed > .vp-folder-children > .vp-folder-empty-hint,
+.vp-folder.vp-folder-collapsed > .vp-folder-children > .vp-tab-row:not(.vp-active):not(.vp-audible) {
+  display: none;
+}
+
+.vp-folder.vp-folder-collapsed > .vp-folder-children:not(:has(.vp-tab-row.vp-active, .vp-tab-row.vp-audible)) {
   display: none;
 }
 
 .vp-folder-empty-hint {
-  font-size: 11.5px;
-  color: var(--vp-fg-muted);
-  opacity: 0.72;
+  font-size: 11px;
+  color: var(--vp-fg-subtle);
   padding: 5px 8px;
   border-radius: var(--vp-radius-sm);
-  cursor: pointer;
-  transition: background var(--vp-transition), opacity var(--vp-transition);
+  border: 1px dashed transparent;
+  transition: background var(--vp-transition), color var(--vp-transition), border-color var(--vp-transition);
 }
 
-.vp-folder-empty-hint:hover {
-  background: var(--vp-bg-hover);
-  opacity: 1;
+.vp-folder-empty-hint.vp-drag-inside {
+  border-color: var(--vp-accent);
+  background: color-mix(in srgb, var(--vp-accent) 14%, transparent);
+  color: var(--vp-fg);
 }
 
 /* --------------------------------------------------------------------------
-   Itens (Sites, PDFs abertos, arquivos locais)
+   DIVISOR ZEN COM BOTÃO "Clear" (igual ao print de referência!)
    -------------------------------------------------------------------------- */
-.vp-item-row {
+.vp-divider-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 5px 4px;
+  flex: 0 0 auto;
+}
+
+.vp-divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--vp-border);
+}
+
+.vp-clear-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--vp-fg-subtle);
+  font-size: 11px;
+  font-weight: 500;
+  font-family: inherit;
+  padding: 2px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color var(--vp-transition), background var(--vp-transition);
+}
+
+.vp-clear-btn:hover {
+  color: var(--vp-fg);
+  background: var(--vp-bg-hover);
+}
+
+/* --------------------------------------------------------------------------
+   ZONA 3: Abas Normais & Linhas de Aba (compartilhado entre Pastas e Abas Normais)
+   -------------------------------------------------------------------------- */
+.vp-normal-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 36px;
+  border-radius: var(--vp-radius);
+  transition: background var(--vp-transition), box-shadow var(--vp-transition);
+}
+
+.vp-normal-tabs.vp-drag-zone-over {
+  background: color-mix(in srgb, var(--vp-accent) 10%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--vp-accent);
+}
+
+.vp-tab-row {
   display: flex;
   align-items: center;
   gap: 9px;
-  height: 31px;
-  padding: 0 7px;
+  height: 33px;
+  padding: 0 8px;
   border-radius: var(--vp-radius);
   cursor: pointer;
   position: relative;
   transition: background var(--vp-transition), opacity var(--vp-transition), box-shadow var(--vp-transition);
 }
 
-.vp-item-row:hover {
+.vp-tab-row:hover {
   background: var(--vp-bg-hover);
 }
 
-.vp-item-row.vp-item-unloaded {
-  opacity: 0.78;
-}
-
-.vp-item-row.vp-item-unloaded:hover {
-  opacity: 1;
-}
-
-.vp-item-row.vp-item-active {
+.vp-tab-row.vp-active {
   background: var(--vp-bg-active);
-  box-shadow: inset 2px 0 0 0 var(--vp-accent);
-  opacity: 1;
+  opacity: 1 !important;
 }
 
-.vp-item-row.vp-drag-over {
+.vp-tab-row.vp-unloaded {
+  opacity: 0.66;
+}
+
+.vp-tab-row.vp-unloaded:hover {
+  opacity: 0.94;
+}
+
+.vp-tab-row.vp-dragging {
+  opacity: 0.35;
+}
+
+.vp-tab-row.vp-drag-before {
+  box-shadow: inset 0 2px 0 0 var(--vp-accent);
+}
+
+.vp-tab-row.vp-drag-after {
   box-shadow: inset 0 -2px 0 0 var(--vp-accent);
 }
 
-.vp-item-favicon-wrap {
-  width: 16px;
-  height: 16px;
+.vp-tab-row.vp-drag-inside {
+  background: color-mix(in srgb, var(--vp-accent) 18%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--vp-accent);
+}
+
+.vp-favicon-wrap {
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -480,118 +619,175 @@
   position: relative;
 }
 
-.vp-item-favicon {
-  width: 15px;
-  height: 15px;
+.vp-favicon-img {
+  width: 16px;
+  height: 16px;
   border-radius: 3px;
   object-fit: contain;
   display: block;
 }
 
-.vp-item-type-svg {
-  width: 15px;
-  height: 15px;
+.vp-type-svg {
+  width: 16px;
+  height: 16px;
   display: block;
 }
 
-.vp-item-type-pdf {
+.vp-type-pdf {
   color: var(--vp-pdf);
 }
 
-.vp-item-type-file {
-  color: #3b82f6;
+.vp-type-file {
+  color: #60a5fa;
 }
 
-.vp-item-type-web {
+.vp-type-web {
   color: var(--vp-fg-muted);
 }
 
-/* Indicador de aba aberta (ponto verde discreto no canto do ícone) */
-.vp-open-indicator {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 6px;
-  height: 6px;
+.vp-loading-ring {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--vp-border);
+  border-top-color: var(--vp-accent);
   border-radius: 50%;
-  background: var(--vp-open-dot);
-  box-shadow: 0 0 0 1.5px var(--vp-surface);
-  display: none;
+  animation: vp-spin 700ms linear infinite;
 }
 
-.vp-item-row.vp-item-open .vp-open-indicator {
-  display: block;
+@keyframes vp-spin {
+  to { transform: rotate(360deg); }
 }
 
-.vp-item-title {
+.vp-audio-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--vp-fg);
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.vp-audio-btn:hover {
+  background: var(--vp-bg-active);
+  opacity: 1;
+}
+
+.vp-audio-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.vp-tab-title {
   flex: 1;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 400;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--vp-fg);
 }
 
-.vp-item-pdf-pill {
+.vp-tab-row.vp-active .vp-tab-title {
+  font-weight: 500;
+}
+
+.vp-pdf-pill {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.04em;
   padding: 1px 4px;
   border-radius: 3px;
-  background: rgba(239, 68, 68, 0.14);
+  background: rgba(248, 113, 113, 0.16);
   color: var(--vp-pdf);
   flex-shrink: 0;
 }
 
-.vp-item-row .vp-row-actions {
+.vp-tab-row .vp-row-actions {
   display: none;
   align-items: center;
   gap: 1px;
   flex-shrink: 0;
 }
 
-.vp-item-row:hover .vp-row-actions {
+.vp-tab-row:hover .vp-row-actions {
   display: flex;
 }
 
-.vp-item-row:hover .vp-item-pdf-pill {
+.vp-tab-row:hover .vp-pdf-pill {
   display: none;
 }
 
+/* Botão "+ Nova aba" estilo Zen Browser */
+.vp-new-tab-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--vp-fg-muted);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 33px;
+  padding: 0 8px;
+  margin-top: 2px;
+  border-radius: var(--vp-radius);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background var(--vp-transition), color var(--vp-transition);
+}
+
+.vp-new-tab-btn:hover {
+  background: var(--vp-bg-hover);
+  color: var(--vp-fg);
+}
+
+.vp-new-tab-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Espaço livre clicável (duplo clique abre nova aba, soltar aba move para abas normais) */
+.vp-bottom-drop-spacer {
+  flex: 1 1 28px;
+  min-height: 28px;
+}
+
 /* --------------------------------------------------------------------------
-   Input Inline (Criar pasta / Renomear sem usar window.prompt)
+   Input Inline (Criar pasta / Renomear sem window.prompt)
    -------------------------------------------------------------------------- */
 .vp-inline-input-wrap {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 5px;
-  height: 30px;
+  gap: 8px;
+  height: 33px;
+  padding: 0 7px;
 }
 
 .vp-inline-input {
   flex: 1;
   min-width: 0;
-  height: 24px;
-  padding: 0 7px;
+  height: 26px;
+  padding: 0 8px;
   border-radius: var(--vp-radius-sm);
   border: 1px solid var(--vp-accent);
   background: var(--vp-surface);
   color: var(--colorFg, currentColor);
-  font-size: 12px;
+  font-size: 12.5px;
   font-family: inherit;
   outline: none;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vp-accent) 25%, transparent);
-}
-
-/* --------------------------------------------------------------------------
-   Dropzone na raiz do Space
-   -------------------------------------------------------------------------- */
-.vp-root-dropzone.vp-drag-over {
-  background: color-mix(in srgb, var(--vp-accent) 12%, transparent);
-  border-radius: var(--vp-radius);
-  box-shadow: inset 0 0 0 1.5px var(--vp-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vp-accent) 24%, transparent);
 }
 
 /* --------------------------------------------------------------------------
@@ -605,26 +801,26 @@
   --vp-bg-hover: color-mix(in srgb, var(--colorFg, #1f2328) 9%, transparent);
   --vp-bg-active: color-mix(in srgb, var(--colorFg, #1f2328) 15%, transparent);
   --vp-border: var(--colorBorder, color-mix(in srgb, var(--colorFg, #1f2328) 18%, transparent));
-  --vp-accent: var(--colorHighlightBg, var(--colorAccentBg, #6366f1));
+  --vp-accent: var(--colorHighlightBg, var(--colorAccentBg, #7c83ff));
   --vp-accent-fg: var(--colorHighlightFg, #ffffff);
   --vp-surface: var(--colorBg, #ffffff);
   --vp-surface-elevated: var(--colorBgLight, var(--colorBg, #ffffff));
   --vp-danger: #ef4444;
-  --vp-pdf: #ef4444;
+  -webkit-app-region: no-drag;
 }
 
 .vp-menu {
   position: fixed;
   z-index: 999999;
-  min-width: 196px;
-  max-width: 270px;
+  min-width: 210px;
+  max-width: 280px;
   padding: 5px;
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--vp-surface-elevated);
   border: 1px solid var(--vp-border);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
   color: var(--vp-fg);
-  font-size: 12px;
+  font-size: 12.5px;
   font-family: inherit;
   display: flex;
   flex-direction: column;
@@ -637,16 +833,16 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 6px 8px;
+  padding: 6px 9px;
   border: none;
   border-radius: 6px;
   background: transparent;
   color: var(--vp-fg);
-  font-size: 12px;
+  font-size: 12.5px;
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 140ms ease;
+  transition: background 120ms ease;
 }
 
 .vp-menu-item:hover {
@@ -675,7 +871,7 @@
 }
 
 .vp-menu-label {
-  padding: 4px 8px 2px;
+  padding: 4px 9px 2px;
   font-size: 10.5px;
   font-weight: 600;
   text-transform: uppercase;
@@ -683,12 +879,11 @@
   color: var(--vp-fg-muted);
 }
 
-/* Paleta de cores no menu da pasta */
 .vp-color-row {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 8px;
+  padding: 5px 9px;
   flex-wrap: wrap;
 }
 
@@ -699,7 +894,7 @@
   border: 2px solid transparent;
   cursor: pointer;
   padding: 0;
-  transition: transform 120ms ease, border-color 120ms ease;
+  transition: transform 110ms ease, border-color 110ms ease;
 }
 
 .vp-color-swatch:hover {
@@ -711,7 +906,7 @@
   transform: scale(1.12);
 }
 
-/* Modal próprio */
+/* Modal */
 .vp-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -731,7 +926,7 @@
   background: var(--vp-surface-elevated);
   border: 1px solid var(--vp-border);
   border-radius: 12px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
   color: var(--vp-fg);
   display: flex;
   flex-direction: column;
@@ -776,7 +971,6 @@
 .vp-input,
 .vp-textarea {
   width: 100%;
-  box-sizing: border-box;
   padding: 7px 10px;
   border-radius: 6px;
   border: 1px solid var(--vp-border);
@@ -818,7 +1012,6 @@
   font-weight: 500;
   cursor: pointer;
   font-family: inherit;
-  transition: background 140ms ease;
 }
 
 .vp-btn:hover {
@@ -833,63 +1026,9 @@
 
 .vp-btn-primary:hover {
   filter: brightness(1.08);
-  background: var(--vp-accent);
 }
 
-/* Lista de abas abertas dentro do modal */
-.vp-tab-picker-list {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  max-height: 310px;
-  overflow-y: auto;
-}
-
-.vp-tab-picker-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 8px;
-  border-radius: 7px;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition: background 140ms ease, border-color 140ms ease;
-}
-
-.vp-tab-picker-row:hover {
-  background: var(--vp-bg-hover);
-}
-
-.vp-tab-picker-row.vp-picked {
-  background: color-mix(in srgb, var(--vp-accent) 14%, transparent);
-  border-color: var(--vp-accent);
-}
-
-.vp-tab-picker-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.vp-tab-picker-title {
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.vp-tab-picker-url {
-  font-size: 10.5px;
-  color: var(--vp-fg-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Toast de feedback discreto */
+/* Toast */
 .vp-toast {
   position: fixed;
   bottom: 18px;

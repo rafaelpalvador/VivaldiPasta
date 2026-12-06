@@ -1,33 +1,28 @@
-# VivaldiPasta — Pastas e "Space" estilo Zen Browser no Vivaldi
+# VivaldiPasta v2 — Barra Lateral e Pastas de Abas estilo Zen Browser no Vivaldi
 
-Mod de **CSS + JavaScript** para o navegador **Vivaldi** que adiciona uma seção chamada **"Space"** na barra de **abas laterais** (Esquerda ou Direita), posicionada exatamente **abaixo dos apps fixados (abas fixadas)** e **acima das abas normais** — igual ao **Zen Browser**.
+Mod de **CSS + JavaScript** para o navegador **Vivaldi** que recria a experiência real de **abas laterais, Essentials e pastas de abas do Zen Browser** quando o Vivaldi está com as abas na **Esquerda** ou **Direita**.
 
 ---
 
 ## O que este mod faz?
 
-- **Seção "Space" minimizável e maximizável:** clique no título **SPACE** para recolher ou expandir com suavidade, liberando espaço para suas abas normais quando quiser.
-- **Pastas e subpastas estilo Zen Browser:** crie quantas pastas (e subpastas dentro delas) precisar, renomeie direto na barra e escolha cores diferentes para cada pasta.
-- **Guarde PDFs abertos, sites e arquivos locais:**
-  - Clique no botão **`+`** em qualquer pasta para salvar a **aba ativa atual** (seja um site, um PDF online ou um PDF local `file:///...pdf` aberto no Vivaldi).
-  - Clique com o botão direito na pasta → **Escolher entre abas abertas...** para adicionar vários PDFs e sites de uma só vez.
-  - Arraste links da barra de endereço, de páginas ou arquivos locais para dentro de qualquer pasta.
-- **Comportamento inteligente igual ao Zen:**
-  - Se o site ou PDF já estiver aberto em uma aba, clicar no item na pasta **vai direto para essa aba aberta** (sem duplicar).
-  - Se não estiver aberto, **abre automaticamente** em uma nova aba.
-  - Itens abertos exibem um ponto verde indicador e o botão **`−`** ao passar o mouse para **fechar a aba e liberar RAM mantendo o item salvo na pasta**.
-- **Ativo apenas no modo de abas laterais:** se você mudar as abas para o topo ou base, o Space se oculta automaticamente sem interferir na interface.
-- **Visual nativo:** usa automaticamente as cores do seu tema atual do Vivaldi (claro, escuro ou personalizado).
+- **Essentials (Apps Fixados) no topo:** suas abas fixadas aparecem em uma grade compacta de ícones arredondados no topo da barra lateral. Arraste qualquer aba para cima para fixar, ou arraste para baixo/para uma pasta para desafixar.
+- **Seção `💫 Space` minimizável e maximizável:** posicionada exatamente **abaixo dos apps fixados** e **acima das abas normais**. Clique no cabeçalho para minimizar/maximizar, renomeie e troque o ícone emoji pelo menu `⋯`.
+- **Pastas e Subpastas de ABAS REAIS (igual ao Zen Browser):**
+  - **Arraste e solte abas abertas** (sites, PDFs online ou PDFs locais `file:///...pdf`) diretamente das abas normais para dentro de qualquer pasta — a aba sai das abas normais e passa a viver dentro da pasta sem recarregar.
+  - **Arraste para fora, entre pastas ou para reorganizar:** arraste qualquer aba de volta para a área inferior (abas normais), mova entre pastas/subpastas ou reordene arrastando para cima/baixo.
+  - **Recolhimento inteligente igual ao Zen (`ZenFolders`):** ao fechar uma pasta que contém a **aba ativa** ou uma aba **reproduzindo áudio**, ela continua visível logo abaixo da pasta e se recolhe automaticamente assim que você muda para outra aba.
+  - **Descarregar mantendo na pasta (`−` vs `×`):**
+    - Em uma aba **aberta**, passe o mouse e clique em **`−`** (ou clique com o botão do meio) para **descarregar a aba e liberar RAM mantendo-a salva na pasta** (ela fica esmaecida).
+    - Clique novamente na aba esmaecida para **reabrir e ativar** automaticamente.
+    - Quando já estiver descarregada, o botão vira **`×`** para remover da pasta.
+  - **Restaurar URL original (Reset):** se você navegou para outra página dentro de uma aba salva na pasta, o menu de contexto permite **Voltar para URL original** ou definir a nova página como padrão.
+  - **Descarregar ou abrir pasta inteira:** pelo botão direito na pasta, descarregue todas as abas abertas de uma vez para economizar RAM ou abra todas.
+- **Divisor com botão `Clear`:** fecha todas as abas normais inativas com 1 clique (sem tocar nos Essentials nem nas pastas).
+- **Abas normais ao vivo + `+ Nova aba`:** suporte a áudio/silenciar, selo automático de **PDF**, hibernação, duplicar, Áreas de Trabalho (Workspaces) do Vivaldi e arrastar para reordenar.
+- **Ativo apenas em abas laterais:** se você mudar as abas do Vivaldi para o **Topo** ou **Base**, a barra nativa volta automaticamente sem interferências.
+- **Cores automáticas do tema:** acompanha automaticamente o tema **Claro**, **Escuro** ou personalizado do seu Vivaldi.
 - **Backup em JSON:** exporte e importe suas pastas quando quiser pelo menu `⋯` do Space.
-
----
-
-## Por que precisa de CSS + JavaScript?
-
-Apenas **CSS** consegue alterar a aparência do Vivaldi, mas **não** consegue criar pastas interativas, salvar itens (PDFs/sites), detectar abas abertas nem persistir seus dados. Por isso o **VivaldiPasta** combina:
-
-- `vivaldi-pasta.css` — aparência, posicionamento abaixo dos apps fixados e animações;
-- `vivaldi-pasta.js` — criação de pastas, minimização/maximização do Space, integração com `chrome.tabs`, arrastar e soltar e salvamento local.
 
 ---
 
@@ -45,101 +40,82 @@ Apenas **CSS** consegue alterar a aparência do Vivaldi, mas **não** consegue c
 
 > **Importante:** feche completamente o Vivaldi antes de executar o instalador.
 
+#### Linux
+```bash
+git clone https://github.com/rafaelpalvador/VivaldiPasta.git ~/VivaldiPasta
+cd ~/VivaldiPasta && bash install-linux.sh
+```
+Para **atualizar** depois:
+```bash
+cd ~/VivaldiPasta && git pull && bash install-linux.sh
+```
+*(O script pede `sudo` automaticamente se o Vivaldi estiver em `/opt/vivaldi`.)*  
+Para desinstalar: `cd ~/VivaldiPasta && bash uninstall-linux.sh`
+
 #### Windows
 1. Baixe este repositório (botão **Code** → **Download ZIP**) e extraia a pasta em qualquer lugar (ex.: `Documentos\VivaldiPasta`).
 2. Dê **duplo clique** em `install-windows.bat`.
    - O instalador detecta automaticamente o Vivaldi, cria um backup `window.html.bak`, copia `vivaldi-pasta.js` e `vivaldi-pasta.css` e aplica o mod.
    - *(Se o Vivaldi estiver instalado em um caminho personalizado, execute no Prompt de Comando: `install-windows.bat "D:\Caminho\Vivaldi\Application"`)*
-3. Abra o Vivaldi novamente. A seção **SPACE** aparecerá logo abaixo dos seus apps fixados!
+3. Abra o Vivaldi novamente!
 
 Para desinstalar no Windows: dê duplo clique em `uninstall-windows.bat`.
 
-#### Linux
-```bash
-bash install-linux.sh
-```
-*(O script pede `sudo` automaticamente se o Vivaldi estiver em `/opt/vivaldi`.)*  
-Para desinstalar: `bash uninstall-linux.sh`
-
 #### macOS
 ```bash
-bash install-macos.sh
+git clone https://github.com/rafaelpalvador/VivaldiPasta.git ~/VivaldiPasta
+cd ~/VivaldiPasta && bash install-macos.sh
 ```
-Para desinstalar: `bash uninstall-macos.sh`
+Para desinstalar: `cd ~/VivaldiPasta && bash uninstall-macos.sh`
 
 ---
 
-### Opção 2 — Instalação Manual (Passo a passo)
-
-Se preferir instalar manualmente:
-
-#### Passo 1: Encontre a pasta `resources/vivaldi` do seu Vivaldi
-
-- **Windows (instalação padrão do usuário):**
-  ```text
-  %LOCALAPPDATA%\Vivaldi\Application\<VERSÃO>\resources\vivaldi\
-  ```
-  *(Dica: aperte `Win + R`, cole `%LOCALAPPDATA%\Vivaldi\Application` e dê Enter; abra a pasta com o maior número de versão → `resources` → `vivaldi`.)*
-- **Windows (instalação para todos os usuários):**
-  ```text
-  C:\Program Files\Vivaldi\Application\<VERSÃO>\resources\vivaldi\
-  ```
-- **Linux:**
-  ```text
-  /opt/vivaldi/resources/vivaldi/
-  ```
-- **macOS:**
-  ```text
-  /Applications/Vivaldi.app/Contents/Frameworks/Vivaldi Framework.framework/Versions/Current/Resources/vivaldi/
-  ```
-
-#### Passo 2: Copie os arquivos do mod
+### Opção 2 — Instalação Manual
 
 1. Feche completamente o Vivaldi.
-2. Faça uma cópia de segurança do arquivo `window.html` (renomeie a cópia para `window.html.bak`).
-3. Copie **`vivaldi-pasta.js`** e **`vivaldi-pasta.css`** para dentro da pasta `resources/vivaldi/` (junto com o `window.html`).
-
-#### Passo 3: Edite o arquivo `window.html`
-
-1. Abra o `window.html` em um editor de texto (Bloco de Notas, VS Code, Notepad++, etc.).
-2. Antes da tag de fechamento `</head>`, adicione:
-   ```html
-   <link rel="stylesheet" href="vivaldi-pasta.css" />
-   ```
-3. Antes da tag de fechamento `</body>`, adicione:
-   ```html
-   <script src="vivaldi-pasta.js"></script>
-   ```
-4. Salve o arquivo e abra o Vivaldi!
-
-> **Opcional (CSS via Configurações do Vivaldi):** se você já usa a pasta de CSS personalizado do Vivaldi (`vivaldi://experiments` → *Allow CSS modifications* → **Configurações → Aparência → Modificações Personalizadas da IU**), pode colocar `vivaldi-pasta.css` lá em vez de adicionar a tag `<link>` no `window.html`. O `vivaldi-pasta.js` ainda precisa ser carregado via `window.html`.
+2. Encontre a pasta `resources/vivaldi/` da sua instalação:
+   - **Linux:** `/opt/vivaldi/resources/vivaldi/`
+   - **Windows:** `%LOCALAPPDATA%\Vivaldi\Application\<VERSÃO>\resources\vivaldi\`
+   - **macOS:** `/Applications/Vivaldi.app/Contents/Frameworks/Vivaldi Framework.framework/Versions/Current/Resources/vivaldi/`
+3. Faça backup do `window.html` (`window.html.bak`) e copie **`vivaldi-pasta.js`** e **`vivaldi-pasta.css`** para dentro de `resources/vivaldi/`.
+4. Edite o `window.html`:
+   - Antes de `</head>`:
+     ```html
+     <link rel="stylesheet" href="vivaldi-pasta.css" />
+     ```
+   - Antes de `</body>`:
+     ```html
+     <script src="vivaldi-pasta.js"></script>
+     ```
+5. Salve e abra o Vivaldi!
 
 ---
 
 ## Nota sobre atualizações do Vivaldi
 
-Sempre que o Vivaldi é atualizado para uma nova versão, ele recria a pasta da nova versão com um `window.html` limpo. Basta rodar o instalador (`install-windows.bat` / `install-linux.sh` / `install-macos.sh`) novamente — **todas as suas pastas e links/PDFs salvos continuam intactos**, pois ficam guardados no perfil do navegador!
+Sempre que o Vivaldi é atualizado para uma nova versão, ele recria o `window.html` limpo. Basta rodar o instalador novamente (`bash install-linux.sh` / `install-windows.bat` / `bash install-macos.sh`) — **todas as suas pastas e abas salvas continuam intactas** no perfil do navegador.
 
 ---
 
-## Como usar no dia a dia
+## Atalhos e uso no dia a dia
 
 | Ação | Como fazer |
 |---|---|
-| **Minimizar / Maximizar o Space** | Clique no cabeçalho **SPACE** |
-| **Criar uma pasta** | Clique no ícone de nova pasta no cabeçalho **SPACE** |
-| **Salvar o PDF ou site aberto agora** | Passe o mouse na pasta e clique no **`+`** |
-| **Adicionar vários PDFs/abas de uma vez** | Botão direito na pasta → **Escolher entre abas abertas...** |
-| **Criar subpasta** | Botão direito na pasta → **Nova subpasta** |
-| **Renomear pasta** | Duplo clique no nome da pasta (ou botão direito → **Renomear**) |
-| **Mudar cor da pasta** | Botão direito na pasta → escolha uma cor na paleta |
-| **Fechar aba aberta mantendo na pasta** | Passe o mouse no item aberto (ponto verde) e clique em **`−`** |
-| **Remover item da pasta** | Passe o mouse no item e clique em **`×`** |
-| **Mover item ou pasta** | Arraste e solte diretamente sobre outra pasta |
-| **Fazer backup / restaurar** | Clique em `⋯` no cabeçalho **SPACE** → **Exportar / Importar backup (JSON)** |
+| **Minimizar / Maximizar o Space** | Clique no cabeçalho **`💫 Space`** |
+| **Criar uma pasta** | Clique no ícone de nova pasta no cabeçalho **`💫 Space`** (ou botão direito em uma aba → *Nova pasta com esta aba*) |
+| **Colocar aba ou PDF na pasta** | **Arraste a aba aberta** diretamente sobre a pasta (ou botão direito na aba → *Mover para pasta*) |
+| **Tirar aba da pasta** | **Arraste a aba** para baixo, na área das abas normais |
+| **Fixar nos Essentials** | **Arraste a aba** para o topo (grade de apps fixados) |
+| **Criar subpasta** | Botão direito na pasta → **Nova subpasta** (ou arraste uma pasta sobre outra) |
+| **Renomear pasta** | Duplo clique no nome da pasta (ou botão direito → **Renomear pasta**) |
+| **Descarregar aba mantendo na pasta** | Passe o mouse na aba aberta dentro da pasta e clique em **`−`** (ou clique do meio) |
+| **Reabrir aba descarregada** | Clique na aba esmaecida dentro da pasta |
+| **Remover da pasta** | Clique em **`×`** na aba descarregada (ou botão direito → *Fechar e remover da pasta*) |
+| **Fechar abas normais inativas** | Clique em **`Clear`** na linha divisória |
+| **Backup / restaurar pastas** | Clique em `⋯` no cabeçalho **`💫 Space`** → **Exportar / Importar backup (JSON)** |
 
 ---
 
-## Testar no navegador sem instalar
+## Testar sem instalar
 
-Você pode abrir o arquivo `preview.html` em qualquer navegador para experimentar a interface e interações simulando a barra lateral do Vivaldi.
+Abra o arquivo `preview.html` em qualquer navegador para experimentar o arrastar e soltar, pastas recolhidas, tema claro/escuro e troca de posição da barra de abas.

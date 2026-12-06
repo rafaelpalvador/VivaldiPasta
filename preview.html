@@ -3,54 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VivaldiPasta — Preview Interativo (Simulador Vivaldi)</title>
+  <title>VivaldiPasta v2 — Preview Interativo (Estilo Zen Browser)</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%237c83ff'/></svg>" />
   <link rel="stylesheet" href="vivaldi-pasta.css" />
   <style>
-    :root {
-      --colorBg: #1b1c20;
-      --colorBgLight: #25262c;
-      --colorBgLightIntense: rgba(255, 255, 255, 0.12);
-      --colorFg: #ececf1;
-      --colorFgAlpha: rgba(255, 255, 255, 0.08);
-      --colorFgFaded: rgba(255, 255, 255, 0.62);
-      --colorFgFadedMost: rgba(255, 255, 255, 0.56);
-      --colorBorder: rgba(255, 255, 255, 0.12);
-      --colorBorderSubtle: rgba(255, 255, 255, 0.1);
-      --colorHighlightBg: #7c83ff;
-      --colorHighlightFg: #ffffff;
-      --colorAccentBg: #7c83ff;
-      --radiusHalf: 6px;
-    }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #131417;
-      color: var(--colorFg);
       overflow: hidden;
     }
 
     #browser {
+      --colorBg: #1b1c20;
+      --colorBgLight: #25262d;
+      --colorFg: #ececf1;
+      --colorBorder: rgba(255, 255, 255, 0.13);
+      --colorHighlightBg: #7c83ff;
+      --colorHighlightFg: #ffffff;
+      color: var(--colorFg);
+      background: #121317;
       display: flex;
       height: 100vh;
       width: 100vw;
     }
 
-    #browser.tabs-right {
-      flex-direction: row-reverse;
+    #browser.theme-light {
+      --colorBg: #eaebf3;
+      --colorBgLight: #ffffff;
+      --colorFg: #1a1b22;
+      --colorBorder: rgba(0, 0, 0, 0.14);
+      --colorHighlightBg: #5b63f5;
+      --colorHighlightFg: #ffffff;
+      background: #f6f7fb;
     }
 
-    #browser.tabs-top {
-      flex-direction: column;
-    }
+    #browser.tabs-right { flex-direction: row-reverse; }
+    #browser.tabs-top { flex-direction: column; }
 
-    /* Simulação fiel da barra lateral do Vivaldi */
     #tabs-tabbar-container {
-      width: 256px;
+      width: 262px;
       background: var(--colorBg);
       border-right: 1px solid var(--colorBorder);
       display: flex;
@@ -65,19 +58,9 @@
 
     #browser.tabs-top #tabs-tabbar-container {
       width: 100%;
-      height: 40px;
+      height: 44px;
       border-right: none;
       border-bottom: 1px solid var(--colorBorder);
-    }
-
-    .sim-top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px 6px;
-      font-size: 11px;
-      color: var(--colorFgFaded);
-      border-bottom: 1px solid var(--colorBorderSubtle);
     }
 
     #tabs-container {
@@ -87,134 +70,19 @@
       flex-direction: column;
     }
 
-    .resize {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .tab-strip {
-      position: relative;
-      flex: 1;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 4px;
-    }
-
-    .tab-position {
-      position: absolute;
-      top: 0;
-      left: 4px;
-      right: 4px;
-      height: 30px;
-      transform: translateY(var(--PositionY, 0px));
-      transition: transform 140ms ease;
-    }
-
-    .tab {
-      height: 28px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 0 8px;
-      border-radius: 6px;
-      font-size: 12.5px;
-      cursor: pointer;
-      color: var(--colorFg);
-    }
-
-    .tab:hover {
-      background: var(--colorFgAlpha);
-    }
-
-    .tab.active {
-      background: var(--colorBgLightIntense);
-      font-weight: 500;
-    }
-
-    .tab.pinned {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .tab.pinned.active {
-      background: rgba(124, 131, 255, 0.2);
-      border-color: rgba(124, 131, 255, 0.45);
-    }
-
-    .tab .title {
-      flex: 1;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .tab .pin-badge {
-      font-size: 10px;
-      opacity: 0.6;
-    }
-
-    .tab .close-tab {
-      border: none;
-      background: transparent;
-      color: var(--colorFgFaded);
-      cursor: pointer;
-      font-size: 13px;
-      padding: 0 3px;
-      border-radius: 4px;
-      display: none;
-    }
-
-    .tab:not(.pinned):hover .close-tab {
-      display: inline-block;
-    }
-
-    .tab .close-tab:hover {
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-    }
-
-    .separator {
-      position: absolute;
-      left: 8px;
-      right: 8px;
-      height: 1px;
-      background: var(--colorBorder);
-      transform: translateY(var(--PositionY, 0px));
-    }
-
-    .toolbar-tabbar-after.newtab {
-      position: absolute;
-      top: 0;
-      left: 4px;
-      right: 4px;
-      height: 28px;
-      transform: translateY(var(--PositionY, 0px));
-      display: flex;
-      align-items: center;
-      padding: 0 8px;
+    .native-fallback {
+      padding: 10px 14px;
       font-size: 12px;
-      color: var(--colorFgFaded);
-      border-radius: 6px;
-      cursor: pointer;
+      opacity: 0.7;
     }
 
-    .toolbar-tabbar-after.newtab:hover {
-      background: var(--colorFgAlpha);
-      color: var(--colorFg);
-    }
-
-    /* Área simulada da página web */
     .webpage-pane {
       flex: 1;
       display: flex;
       flex-direction: column;
-      background: #141519;
       padding: 24px 32px;
-      overflow-y: auto;
       gap: 16px;
+      overflow-y: auto;
     }
 
     .sim-controls {
@@ -222,7 +90,7 @@
       flex-wrap: wrap;
       gap: 8px;
       padding: 12px 14px;
-      background: #1e1f25;
+      background: var(--colorBg);
       border: 1px solid var(--colorBorder);
       border-radius: 10px;
     }
@@ -231,35 +99,26 @@
       padding: 6px 11px;
       border-radius: 6px;
       border: 1px solid var(--colorBorder);
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--colorBgLight);
       color: var(--colorFg);
       font-size: 12px;
       cursor: pointer;
     }
 
-    .sim-controls button:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    .sim-url-card {
+    .sim-card {
       padding: 18px 20px;
-      background: #1e1f25;
+      background: var(--colorBg);
       border: 1px solid var(--colorBorder);
       border-radius: 12px;
     }
 
-    .sim-url-card h2 {
-      margin: 0 0 6px;
-      font-size: 18px;
-    }
-
-    .sim-url-card code {
+    .sim-card h2 { margin: 0 0 8px; font-size: 18px; }
+    .sim-card code {
       display: inline-block;
       padding: 4px 8px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.07);
+      background: var(--colorBgLight);
       font-size: 12px;
-      color: #a5b4fc;
       word-break: break-all;
     }
   </style>
@@ -267,102 +126,54 @@
 <body>
   <div id="browser" class="tabs-left">
     <div id="tabs-tabbar-container" class="left">
-      <div class="sim-top-bar">
-        <span>Vivaldi (Simulação)</span>
-        <span>Abas Laterais</span>
-      </div>
       <div id="tabs-container" class="left">
         <div class="resize">
-          <div class="tab-strip" id="sim-tab-strip"></div>
+          <div class="tab-strip">
+            <div class="native-fallback">Barra de abas horizontal nativa do Vivaldi</div>
+          </div>
         </div>
       </div>
     </div>
 
     <main class="webpage-pane">
       <div class="sim-controls">
-        <button id="btn-left">Abas na Esquerda</button>
-        <button id="btn-right">Abas na Direita</button>
-        <button id="btn-top">Abas no Topo (oculta Space)</button>
-        <button id="btn-add-pinned">+ App Fixado</button>
-        <button id="btn-add-pdf">+ Abrir PDF de teste</button>
+        <button id="btn-left">Abas Esquerda</button>
+        <button id="btn-right">Abas Direita</button>
+        <button id="btn-top">Abas Topo (nativo)</button>
+        <button id="btn-theme">Alternar Tema Claro/Escuro</button>
+        <button id="btn-open-pdf">+ Abrir PDF</button>
       </div>
 
-      <div class="sim-url-card">
+      <div class="sim-card">
         <h2 id="active-title">Carregando...</h2>
         <code id="active-url"></code>
-        <p style="color: var(--colorFgFaded); font-size: 13px; margin-top: 12px; line-height: 1.55;">
-          Teste o <strong>Space</strong> na barra lateral esquerda (abaixo dos apps fixados e acima das abas):
-          crie pastas, clique no <code>+</code> da pasta para salvar o PDF ou site aberto, clique no título
-          <strong>SPACE</strong> para minimizar/maximizar, arraste itens entre pastas e use o botão direito
-          para renomear, mudar cor ou escolher várias abas abertas!
+        <p style="opacity: 0.72; font-size: 13px; margin-top: 12px; line-height: 1.55;">
+          <strong>Teste como no Zen Browser:</strong> arraste qualquer aba (ex: <em>Relatorio_TCC_2026.pdf</em>,
+          <em>Google Gemini</em> ou <em>YouTube</em>) diretamente para dentro de uma pasta no <strong>💫 Space</strong>,
+          recolha a pasta com uma aba ativa dentro, clique em <code>−</code> para descarregar mantendo na pasta,
+          arraste abas para cima nos <strong>Apps Fixados</strong> ou de volta para baixo, e teste o botão <strong>Clear</strong>!
         </p>
       </div>
     </main>
   </div>
 
   <script>
-    // Mock leve de chrome.tabs + renderização fiel da .tab-strip do Vivaldi
-    (function setupMockVivaldi() {
-      let nextId = 10;
+    (function setupMockVivaldiV2() {
+      let nextId = 20;
       const listeners = new Set();
 
       const tabs = [
-        { id: 1, title: 'Gmail', url: 'https://mail.google.com', pinned: true, active: false },
-        { id: 2, title: 'WhatsApp Web', url: 'https://web.whatsapp.com', pinned: true, active: false },
-        { id: 3, title: 'Relatorio_TCC_2026.pdf', url: 'file:///C:/Users/Rafael/Documentos/Relatorio_TCC_2026.pdf', pinned: false, active: true },
-        { id: 4, title: 'GitHub — VivaldiPasta', url: 'https://github.com/rafaelpalvador/VivaldiPasta', pinned: false, active: false },
-        { id: 5, title: 'Documentação MDN', url: 'https://developer.mozilla.org/pt-BR/', pinned: false, active: false },
+        { id: 1, index: 0, title: 'Proton Mail', url: 'https://mail.proton.me', pinned: true, active: false, audible: false, mutedInfo: { muted: false }, discarded: false },
+        { id: 2, index: 1, title: 'Gmail', url: 'https://mail.google.com', pinned: true, active: false, audible: false, mutedInfo: { muted: false }, discarded: false },
+        { id: 3, index: 2, title: 'Relatorio_TCC_2026.pdf', url: 'file:///C:/Users/Rafael/Documentos/Relatorio_TCC_2026.pdf', pinned: false, active: true, audible: false, mutedInfo: { muted: false }, discarded: false },
+        { id: 4, index: 3, title: 'Google Gemini', url: 'https://gemini.google.com', pinned: false, active: false, audible: false, mutedInfo: { muted: false }, discarded: false },
+        { id: 5, index: 4, title: 'Claude', url: 'https://claude.ai', pinned: false, active: false, audible: false, mutedInfo: { muted: false }, discarded: false },
+        { id: 6, index: 5, title: '(4) YouTube — Música Lo-fi', url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk', pinned: false, active: false, audible: true, mutedInfo: { muted: false }, discarded: false },
       ];
 
-      function notify() {
-        renderStrip();
-        listeners.forEach((fn) => fn());
-      }
-
-      function renderStrip() {
-        const strip = document.getElementById('sim-tab-strip');
-        // Preserva o Space e o spacer injetados pelo vivaldi-pasta.js
-        const preservedSpace = strip.querySelector('#vp-space-root');
-        const preservedSpacer = strip.querySelector('#vp-scroll-spacer');
-        strip.innerHTML = '';
-
-        const pinned = tabs.filter((t) => t.pinned);
-        const normal = tabs.filter((t) => !t.pinned);
-        let y = 0;
-
-        for (const t of pinned) {
-          strip.appendChild(makeTabNode(t, y));
-          y += 32;
-        }
-
-        if (pinned.length > 0) {
-          const sep = document.createElement('div');
-          sep.className = 'separator';
-          sep.style.setProperty('--PositionY', `${y + 3}px`);
-          strip.appendChild(sep);
-          y += 10;
-        }
-
-        for (const t of normal) {
-          strip.appendChild(makeTabNode(t, y));
-          y += 32;
-        }
-
-        const newTab = document.createElement('div');
-        newTab.className = 'toolbar-tabbar-after newtab';
-        newTab.style.setProperty('--PositionY', `${y + 2}px`);
-        newTab.textContent = '+ Nova aba';
-        newTab.addEventListener('click', () => {
-          const id = nextId++;
-          tabs.forEach((t) => (t.active = false));
-          tabs.push({ id, title: `Nova Aba #${id}`, url: `https://example.com/aba-${id}`, pinned: false, active: true });
-          notify();
-        });
-        strip.appendChild(newTab);
-
-        if (preservedSpace) strip.appendChild(preservedSpace);
-        if (preservedSpacer) strip.appendChild(preservedSpacer);
-
+      function reindex() {
+        tabs.sort((a, b) => Number(b.pinned) - Number(a.pinned));
+        tabs.forEach((t, i) => (t.index = i));
         const active = tabs.find((t) => t.active) || tabs[0];
         if (active) {
           document.getElementById('active-title').textContent = active.title;
@@ -370,108 +181,111 @@
         }
       }
 
-      function makeTabNode(t, y) {
-        const span = document.createElement('span');
-        const pos = document.createElement('div');
-        pos.className = 'tab-position' + (t.pinned ? ' is-pinned' : '');
-        pos.style.setProperty('--PositionY', `${y}px`);
-
-        const tabEl = document.createElement('div');
-        tabEl.className = 'tab' + (t.pinned ? ' pinned' : '') + (t.active ? ' active' : '');
-        tabEl.innerHTML = `
-          <span class="pin-badge">${t.pinned ? '📌' : t.url.endsWith('.pdf') ? '📄' : '🌐'}</span>
-          <span class="title"></span>
-          <button type="button" class="close-tab" title="Fechar aba">×</button>
-        `;
-        tabEl.querySelector('.title').textContent = t.title;
-        tabEl.addEventListener('click', () => {
-          tabs.forEach((x) => (x.active = x.id === t.id));
-          notify();
-        });
-        tabEl.querySelector('.close-tab').addEventListener('click', (e) => {
-          e.stopPropagation();
-          const idx = tabs.findIndex((x) => x.id === t.id);
-          if (idx >= 0) {
-            const wasActive = tabs[idx].active;
-            tabs.splice(idx, 1);
-            if (wasActive && tabs.length) tabs[Math.max(0, idx - 1)].active = true;
-            notify();
-          }
-        });
-
-        pos.appendChild(tabEl);
-        span.appendChild(pos);
-        return span;
+      function notify() {
+        reindex();
+        listeners.forEach((fn) => fn());
       }
 
       window.__VP_MOCK_TABS__ = {
-        query: () => tabs.map((t) => ({ ...t })),
-        getActive: () => {
-          const a = tabs.find((t) => t.active) || tabs[0];
-          return a ? { ...a } : null;
-        },
+        query: () => tabs.map((t) => ({ ...t, mutedInfo: { ...(t.mutedInfo || {}) } })),
         activate: (id) => {
-          tabs.forEach((t) => (t.active = t.id === id));
+          tabs.forEach((t) => {
+            t.active = t.id === id;
+            if (t.active) t.discarded = false;
+          });
           notify();
+          return tabs.find((t) => t.id === id) || null;
         },
-        create: (url, active) => {
+        update: (id, props) => {
+          const t = tabs.find((x) => x.id === id);
+          if (!t) return null;
+          if ('pinned' in props) t.pinned = Boolean(props.pinned);
+          if ('active' in props && props.active) tabs.forEach((x) => (x.active = x.id === id));
+          if ('muted' in props) t.mutedInfo = { muted: Boolean(props.muted) };
+          if ('url' in props) t.url = props.url;
+          notify();
+          return { ...t };
+        },
+        create: (props = {}) => {
           const id = nextId++;
+          const active = props.active !== false;
           if (active) tabs.forEach((t) => (t.active = false));
-          const title = url.split('/').filter(Boolean).pop() || url;
-          tabs.push({ id, title, url, pinned: false, active: Boolean(active) });
+          const url = props.url || `https://start.vivaldi.com/tab-${id}`;
+          const title = props.url ? url.split('/').filter(Boolean).pop() || url : `Start Page #${id}`;
+          const t = { id, index: tabs.length, title, url, pinned: Boolean(props.pinned), active, audible: false, mutedInfo: { muted: false }, discarded: false };
+          if (typeof props.index === 'number') tabs.splice(props.index, 0, t);
+          else tabs.push(t);
+          notify();
+          return { ...t };
+        },
+        move: (id, index) => {
+          const cur = tabs.findIndex((t) => t.id === id);
+          if (cur < 0) return null;
+          const [moved] = tabs.splice(cur, 1);
+          tabs.splice(Math.max(0, Math.min(index, tabs.length)), 0, moved);
+          notify();
+          return { ...moved };
+        },
+        remove: (tabIds) => {
+          const ids = Array.isArray(tabIds) ? tabIds : [tabIds];
+          let closedActive = false;
+          for (const id of ids) {
+            const idx = tabs.findIndex((t) => t.id === id);
+            if (idx >= 0) {
+              if (tabs[idx].active) closedActive = true;
+              tabs.splice(idx, 1);
+            }
+          }
+          if (closedActive && tabs.length) tabs[tabs.length - 1].active = true;
           notify();
         },
-        remove: (id) => {
-          const idx = tabs.findIndex((t) => t.id === id);
-          if (idx >= 0) {
-            const wasActive = tabs[idx].active;
-            tabs.splice(idx, 1);
-            if (wasActive && tabs.length) tabs[Math.max(0, idx - 1)].active = true;
-            notify();
-          }
+        duplicate: (id) => {
+          const src = tabs.find((t) => t.id === id);
+          if (!src) return null;
+          return window.__VP_MOCK_TABS__.create({ url: src.url, active: true });
+        },
+        discard: (id) => {
+          const t = tabs.find((x) => x.id === id);
+          if (t && !t.active) t.discarded = true;
+          notify();
         },
         subscribe: (fn) => listeners.add(fn),
       };
 
-      // Controles da simulação
       const browser = document.getElementById('browser');
       const tc = document.getElementById('tabs-container');
       const tbc = document.getElementById('tabs-tabbar-container');
 
       document.getElementById('btn-left').onclick = () => {
-        browser.className = 'tabs-left';
+        browser.classList.remove('tabs-right', 'tabs-top');
+        browser.classList.add('tabs-left');
         tc.className = 'left';
         tbc.className = 'left';
       };
       document.getElementById('btn-right').onclick = () => {
-        browser.className = 'tabs-right';
+        browser.classList.remove('tabs-left', 'tabs-top');
+        browser.classList.add('tabs-right');
         tc.className = 'right';
         tbc.className = 'right';
       };
       document.getElementById('btn-top').onclick = () => {
-        browser.className = 'tabs-top';
+        browser.classList.remove('tabs-left', 'tabs-right');
+        browser.classList.add('tabs-top');
         tc.className = 'top';
         tbc.className = 'top';
       };
-      document.getElementById('btn-add-pinned').onclick = () => {
-        const id = nextId++;
-        tabs.unshift({ id, title: `App Fixado #${id}`, url: `https://app${id}.example.com`, pinned: true, active: false });
-        notify();
+      document.getElementById('btn-theme').onclick = () => {
+        browser.classList.toggle('theme-light');
       };
-      document.getElementById('btn-add-pdf').onclick = () => {
-        const id = nextId++;
-        tabs.forEach((t) => (t.active = false));
-        tabs.push({
-          id,
-          title: `Artigo_${id}.pdf`,
-          url: `file:///C:/Users/Rafael/Downloads/Artigo_${id}.pdf`,
-          pinned: false,
+      document.getElementById('btn-open-pdf').onclick = () => {
+        const id = nextId;
+        window.__VP_MOCK_TABS__.create({
+          url: `file:///home/user/Documentos/Artigo_${id}.pdf`,
           active: true,
         });
-        notify();
       };
 
-      renderStrip();
+      reindex();
     })();
   </script>
   <script src="vivaldi-pasta.js"></script>
