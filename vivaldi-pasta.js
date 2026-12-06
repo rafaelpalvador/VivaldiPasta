@@ -120,6 +120,9 @@
 
   function inferTitleFromUrl(url) {
     if (!url) return 'Nova aba';
+    if (/^(chrome:\/\/vivaldi-webui\/startpage|vivaldi:\/\/startpage|chrome:\/\/newtab|vivaldi:\/\/newtab)/i.test(url)) {
+      return 'Página Inicial';
+    }
     try {
       if (isLocalFileUrl(url)) {
         const decoded = decodeURIComponent(url.replace(/^file:\/+/i, ''));
@@ -268,6 +271,72 @@
           resolve(null);
         }
       });
+    },
+
+    /**
+     * Abre uma nova aba usando o comportamento nativo do Vivaldi (Start Page /
+     * página configurada pelo usuário), evitando o chrome://newtab em branco.
+     */
+    openNativeNewTab() {
+      const nativeBtn =
+        document.querySelector('#tabs-container .button-toolbar.newtab button') ||
+        document.querySelector('#tabs-container .newtab button') ||
+        document.querySelector('#tabs-tabbar-container .button-toolbar.newtab button') ||
+        document.querySelector('#tabs-tabbar-container .newtab button') ||
+        document.querySelector('#browser .button-toolbar.newtab button') ||
+        document.querySelector('#browser button[name="NewTab"]');
+
+      if (window.__VP_MOCK_TABS__) {
+        if (nativeBtn) {
+          nativeBtn.click();
+          const latest = window.__VP_MOCK_TABS__.query().find((t) => t.active) || null;
+          return Promise.resolve(latest);
+        }
+        return Promise.resolve(window.__VP_MOCK_TABS__.create({ active: true }));
+      }
+
+      if (nativeBtn && window.chrome?.tabs?.onCreated?.addListener) {
+        return new Promise((resolve) => {
+          let settled = false;
+          const finish = (tab) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            chrome.tabs.onCreated.removeListener(onCreated);
+            resolve(tab || null);
+          };
+          const onCreated = (tab) => {
+            if (currentWindowId && tab?.windowId && tab.windowId !== currentWindowId) return;
+            finish(tab);
+          };
+          const timer = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              chrome.tabs.onCreated.removeListener(onCreated);
+              this._createVivaldiStartPage().then(resolve);
+            }
+          }, 260);
+
+          chrome.tabs.onCreated.addListener(onCreated);
+          try {
+            nativeBtn.click();
+          } catch (_) {
+            clearTimeout(timer);
+            chrome.tabs.onCreated.removeListener(onCreated);
+            settled = true;
+            this._createVivaldiStartPage().then(resolve);
+          }
+        });
+      }
+
+      return this._createVivaldiStartPage();
+    },
+
+    _createVivaldiStartPage() {
+      if (window.vivaldi) {
+        return this.create({ url: 'chrome://vivaldi-webui/startpage', active: true });
+      }
+      return this.create({ active: true });
     },
 
     move(tabId, index) {
@@ -720,7 +789,7 @@
     // Nunca deixa a janela sem nenhuma aba (evita fechar o Vivaldi acidentalmente ao descarregar)
     const remaining = windowTabs.filter((t) => !ids.includes(t.id));
     if (remaining.length === 0) {
-      await tabsApi.create({ active: true });
+      await tabsApi.openNativeNewTab();
     }
     await tabsApi.remove(ids);
   }
@@ -1766,7 +1835,7 @@
     newTabInFolderBtn.innerHTML = ICONS.plus;
     newTabInFolderBtn.addEventListener('click', async (e) => {
       e.stopPropagation();
-      const created = await tabsApi.create({ active: true });
+      const created = await tabsApi.openNativeNewTab();
       if (created && created.id != null) {
         await refreshTabsOnly();
         await moveLiveTabIntoFolder(created.id, folder.id);
@@ -2497,7 +2566,7 @@
     newTabBtn.innerHTML = `${ICONS.plus}<span>Nova aba</span>`;
     newTabBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      tabsApi.create({ active: true });
+      tabsApi.openNativeNewTab();
     });
     scrollArea.appendChild(newTabBtn);
 
@@ -2506,7 +2575,7 @@
     spacer.className = 'vp-bottom-drop-spacer';
     spacer.addEventListener('dblclick', (e) => {
       e.stopPropagation();
-      tabsApi.create({ active: true });
+      tabsApi.openNativeNewTab();
     });
     spacer.addEventListener('dragover', (e) => {
       if (dragState?.kind === 'folder') return;

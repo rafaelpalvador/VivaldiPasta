@@ -130,6 +130,9 @@
         <div class="resize">
           <div class="tab-strip">
             <div class="native-fallback">Barra de abas horizontal nativa do Vivaldi</div>
+            <div class="button-toolbar newtab">
+              <button type="button" name="NewTab" id="native-newtab-btn" title="Nova aba nativa">+</button>
+            </div>
           </div>
         </div>
       </div>
@@ -281,6 +284,15 @@
         const id = nextId;
         window.__VP_MOCK_TABS__.create({
           url: `file:///home/user/Documentos/Artigo_${id}.pdf`,
+          active: true,
+        });
+      };
+
+      window.__NATIVE_NEWTAB_CLICKS__ = 0;
+      document.getElementById('native-newtab-btn').onclick = () => {
+        window.__NATIVE_NEWTAB_CLICKS__ += 1;
+        window.__VP_MOCK_TABS__.create({
+          url: 'chrome://vivaldi-webui/startpage',
           active: true,
         });
       };
