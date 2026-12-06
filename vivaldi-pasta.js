@@ -1855,10 +1855,18 @@
     const strips = Array.from(document.querySelectorAll('#tabs-container .tab-strip'));
     if (strips.length === 0) return null;
     if (strips.length === 1) return strips[0];
-    const unpinnedStrip = strips.find(
-      (s) => !s.classList.contains('pinned') && !s.closest('.pinned, .pinned-tabs')
+    // Em Vivaldi 8.3+, há uma .tab-strip separada para fixadas e outra para abas normais.
+    // Escolhe a .tab-strip que contém abas normais e não abas fixadas.
+    const normalStrip = strips.find((s) => {
+      const hasPinned = Boolean(s.querySelector('.is-pinned, .tab.pinned'));
+      const hasNormal = Boolean(s.querySelector('.tab-position:not(.is-pinned), .tab:not(.pinned)'));
+      return hasNormal && !hasPinned;
+    });
+    if (normalStrip) return normalStrip;
+    const withoutPinned = strips.find(
+      (s) => !s.querySelector('.is-pinned, .tab.pinned') && !/pinned/i.test(s.className)
     );
-    return unpinnedStrip || strips[strips.length - 1];
+    return withoutPinned || strips[strips.length - 1];
   }
 
   function isVerticalTabBar() {
@@ -1903,21 +1911,23 @@
     if (spacer) spacer.remove();
   }
 
-  function findSiblingMountPoint(tabsContainer, tabStrip) {
-    let node = tabStrip;
-    while (node && node !== tabsContainer) {
-      const parent = node.parentNode;
-      if (!parent) break;
-      let prev = node.previousElementSibling;
-      while (prev && prev === spaceRoot) {
-        prev = prev.previousElementSibling;
-      }
-      if (prev) {
-        return { parent, before: node };
-      }
-      node = parent;
+  function findTabsContainerInsertBefore(tabsContainer, normalTabStrip) {
+    const normalHost = normalTabStrip.closest('#tabs-container > *');
+    const directChildren = Array.from(tabsContainer.children).filter((el) => el !== spaceRoot);
+
+    // Procura um filho direto de #tabs-container que contenha os apps fixados (separado das abas normais)
+    const pinnedHost = directChildren.find(
+      (el) =>
+        el !== normalHost &&
+        (/pinned/i.test(el.className || '') || Boolean(el.querySelector('.is-pinned, .tab.pinned')))
+    );
+
+    if (pinnedHost) {
+      let next = pinnedHost.nextElementSibling;
+      while (next === spaceRoot) next = next.nextElementSibling;
+      return next;
     }
-    return { parent: tabStrip.parentNode || tabsContainer, before: tabStrip };
+    return normalHost;
   }
 
   function computeLayout() {
@@ -1940,18 +1950,17 @@
       (el) => !el.classList.contains('is-pinned') && !el.querySelector('.tab.pinned')
     );
 
-    // MODO 1 (Vivaldi 7.6+ / 8.x ou quando não há abas fixadas dentro da .tab-strip):
-    // Encontra o ponto exato LOGO APÓS os apps fixados e LOGO ANTES da .tab-strip!
+    // MODO 1 (Vivaldi 7.6+ / 8.3+ ou quando não há abas fixadas dentro da .tab-strip normal):
+    // Monta SEMPRE como filho direto de #tabs-container (nunca dentro de .resize!),
+    // posicionando logo após o container de fixados e antes das abas normais.
     if (pinnedPositions.length === 0) {
-      const mount = findSiblingMountPoint(tabsContainer, tabStrip);
-      if (mount && mount.parent && mount.before) {
-        clearInsideStripMode(tabStrip);
-        spaceRoot.classList.add('vp-sibling-mode');
-        if (spaceRoot.parentNode !== mount.parent || spaceRoot.nextSibling !== mount.before) {
-          mount.parent.insertBefore(spaceRoot, mount.before);
-        }
-        return;
+      const beforeNode = findTabsContainerInsertBefore(tabsContainer, tabStrip);
+      clearInsideStripMode(tabStrip);
+      spaceRoot.classList.add('vp-sibling-mode');
+      if (spaceRoot.parentNode !== tabsContainer || spaceRoot.nextElementSibling !== beforeNode) {
+        tabsContainer.insertBefore(spaceRoot, beforeNode || null);
       }
+      return;
     }
 
     // MODO 2/3 (Vivaldi clássico onde abas fixadas ficam dentro da mesma .tab-strip)
@@ -2062,12 +2071,8 @@
     }
 
     if (!document.contains(spaceRoot)) {
-      const mount = findSiblingMountPoint(tabsContainer, tabStrip);
-      if (mount && mount.parent && mount.before) {
-        mount.parent.insertBefore(spaceRoot, mount.before);
-      } else {
-        tabStrip.appendChild(spaceRoot);
-      }
+      const beforeNode = findTabsContainerInsertBefore(tabsContainer, tabStrip);
+      tabsContainer.insertBefore(spaceRoot, beforeNode || null);
     }
 
     if (observedTabStrip !== tabStrip) {

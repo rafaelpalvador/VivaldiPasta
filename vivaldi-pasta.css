@@ -17,6 +17,8 @@
   color: inherit;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-app-region: no-drag !important;
+  pointer-events: auto !important;
 
   /* Tokens adaptativos baseados em currentColor (zero texto branco em tema claro!) */
   --vp-radius: var(--radiusHalf, 6px);
@@ -37,6 +39,10 @@
   --vp-open-dot: #10b981;
 }
 
+#vp-space-root * {
+  -webkit-app-region: no-drag;
+}
+
 #browser:is(.tabs-left, .tabs-right) #vp-space-root,
 #tabs-container:is(.left, .right) #vp-space-root {
   display: flex;
@@ -44,26 +50,16 @@
 }
 
 /* --------------------------------------------------------------------------
-   Modo 1 (Vivaldi 7.6+ / 8.x — Sibling Mode fora da .tab-strip)
-   Fica logo abaixo dos apps fixados e acima da .tab-strip,
-   sem gerar barra de rolagem indesejada nem ser cortado pelo botão "+".
+   Modo 1 (Vivaldi 7.6+ / 8.x — Sibling Mode direto em #tabs-container)
+   Fica fora da .tab-strip e sem mexer em .resize (100% clicável, sem scroll).
    -------------------------------------------------------------------------- */
-#browser:is(.tabs-left, .tabs-right) #tabs-container #vp-space-root.vp-sibling-mode,
-#tabs-container:is(.left, .right) #vp-space-root.vp-sibling-mode {
+#browser:is(.tabs-left, .tabs-right) #tabs-container > #vp-space-root.vp-sibling-mode,
+#tabs-container:is(.left, .right) > #vp-space-root.vp-sibling-mode {
   position: relative;
   flex: 0 0 auto;
   width: auto;
   margin: 4px 6px 6px 6px;
-  z-index: 2;
-}
-
-#browser:is(.tabs-left, .tabs-right) #tabs-container .resize:has(> #vp-space-root.vp-sibling-mode) {
-  display: flex !important;
-  flex-direction: column !important;
-  height: auto !important;
-  flex: 0 1 auto !important;
-  max-height: 100% !important;
-  min-height: 0 !important;
+  z-index: 5;
 }
 
 /* --------------------------------------------------------------------------
