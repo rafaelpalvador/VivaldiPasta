@@ -1907,6 +1907,23 @@
     if (spacer) spacer.remove();
   }
 
+  function findSiblingMountPoint(tabsContainer, tabStrip) {
+    let node = tabStrip;
+    while (node && node !== tabsContainer) {
+      const parent = node.parentNode;
+      if (!parent) break;
+      let prev = node.previousElementSibling;
+      while (prev && prev === spaceRoot) {
+        prev = prev.previousElementSibling;
+      }
+      if (prev) {
+        return { parent, before: node };
+      }
+      node = parent;
+    }
+    return { parent: tabStrip.parentNode || tabsContainer, before: tabStrip };
+  }
+
   function computeLayout() {
     layoutRaf = null;
     const tabsContainer = document.getElementById('tabs-container');
@@ -1928,16 +1945,17 @@
     );
 
     // MODO 1 (Vivaldi 7.6+ / 8.x ou quando não há abas fixadas dentro da .tab-strip):
-    // Monta o Space FORA da .tab-strip, diretamente dentro de #tabs-container logo antes de .resize.
-    // Assim fica exatamente abaixo dos apps fixados e acima das abas, sem gerar scrollbar nem corte!
-    const stripHost = tabStrip.closest('#tabs-container > *');
-    if (pinnedPositions.length === 0 && stripHost && stripHost.parentNode === tabsContainer) {
-      clearInsideStripMode(tabStrip);
-      spaceRoot.classList.add('vp-sibling-mode');
-      if (spaceRoot.parentNode !== tabsContainer || spaceRoot.nextSibling !== stripHost) {
-        tabsContainer.insertBefore(spaceRoot, stripHost);
+    // Encontra o ponto exato LOGO APÓS os apps fixados e LOGO ANTES da .tab-strip!
+    if (pinnedPositions.length === 0) {
+      const mount = findSiblingMountPoint(tabsContainer, tabStrip);
+      if (mount && mount.parent && mount.before) {
+        clearInsideStripMode(tabStrip);
+        spaceRoot.classList.add('vp-sibling-mode');
+        if (spaceRoot.parentNode !== mount.parent || spaceRoot.nextSibling !== mount.before) {
+          mount.parent.insertBefore(spaceRoot, mount.before);
+        }
+        return;
       }
-      return;
     }
 
     // MODO 2/3 (Vivaldi clássico onde abas fixadas ficam dentro da mesma .tab-strip)
@@ -2048,9 +2066,9 @@
     }
 
     if (!document.contains(spaceRoot)) {
-      const stripHost = tabStrip.closest('#tabs-container > *');
-      if (stripHost && stripHost.parentNode === tabsContainer) {
-        tabsContainer.insertBefore(spaceRoot, stripHost);
+      const mount = findSiblingMountPoint(tabsContainer, tabStrip);
+      if (mount && mount.parent && mount.before) {
+        mount.parent.insertBefore(spaceRoot, mount.before);
       } else {
         tabStrip.appendChild(spaceRoot);
       }
