@@ -1,0 +1,877 @@
+/* ==========================================================================
+   VivaldiPasta — Zen Browser-style Space & Folders for Vivaldi Vertical Tabs
+   Posicionado abaixo dos apps fixados (pinned tabs) e acima das abas normais.
+   ========================================================================== */
+
+:root {
+  --vp-css-loaded: 1;
+  --vp-radius: var(--radiusHalf, 6px);
+  --vp-radius-sm: 4px;
+  --vp-transition: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vp-max-height: 44vh;
+  --vp-fg: var(--colorFg, #e8e8ea);
+  --vp-fg-muted: var(--colorFgFadedMost, var(--colorFgFaded, rgba(255, 255, 255, 0.62)));
+  --vp-bg-hover: var(--colorFgAlpha, rgba(255, 255, 255, 0.08));
+  --vp-bg-active: var(--colorBgLightIntense, rgba(255, 255, 255, 0.14));
+  --vp-border: var(--colorBorderSubtle, var(--colorBorder, rgba(255, 255, 255, 0.12)));
+  --vp-accent: var(--colorHighlightBg, var(--colorAccentBg, #6366f1));
+  --vp-accent-fg: var(--colorHighlightFg, #ffffff);
+  --vp-surface: var(--colorBg, #1e1e22);
+  --vp-surface-elevated: var(--colorBgLight, #28282e);
+  --vp-danger: #ef4444;
+  --vp-pdf: #f87171;
+  --vp-open-dot: #34d399;
+}
+
+/* Só exibe no modo de abas laterais (Esquerda ou Direita) */
+#vp-space-root {
+  display: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--vp-fg);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#browser:is(.tabs-left, .tabs-right) #vp-space-root,
+#tabs-container:is(.left, .right) #vp-space-root {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --------------------------------------------------------------------------
+   Posicionamento dentro da .tab-strip
+   Modo 1 (Padrão Vivaldi): position: absolute usando --PositionY
+   -------------------------------------------------------------------------- */
+#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode #vp-space-root {
+  position: absolute;
+  top: var(--vp-space-top, 4px);
+  left: 4px;
+  right: 4px;
+  z-index: 3;
+}
+
+/* Empurra suavemente todas as abas NÃO fixadas e o botão Nova Aba (+) */
+#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > span > .tab-position:not(.is-pinned),
+#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .tab-position:not(.is-pinned),
+#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .toolbar-tabbar-after,
+#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .newtab,
+#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .button-toolbar.newtab {
+  margin-top: var(--vp-space-offset, 0px) !important;
+  transition: margin-top 140ms ease-out;
+}
+
+/* Oculta separador nativo duplicado quando o Space está ativo */
+#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .separator {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Espaçador invisível para a barra de rolagem alcançar o fim das abas deslocadas */
+#vp-scroll-spacer {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Modo 2 (Compatibilidade com mods CSS que usam flex/grid na .tab-strip)
+   -------------------------------------------------------------------------- */
+#browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-flow-mode #vp-space-root {
+  position: relative;
+  width: calc(100% - 8px);
+  margin: 4px 4px 6px 4px;
+  grid-column: 1 / -1;
+  flex: 0 0 auto;
+}
+
+/* --------------------------------------------------------------------------
+   Container do "Space" (estilo Zen Browser)
+   -------------------------------------------------------------------------- */
+#vp-space-root {
+  border-top: 1px solid var(--vp-border);
+  border-bottom: 1px solid var(--vp-border);
+  padding: 5px 0 6px 0;
+  gap: 2px;
+  background: transparent;
+}
+
+#vp-space-root.vp-is-collapsed {
+  padding: 4px 0;
+}
+
+/* Cabeçalho do Space */
+.vp-space-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: var(--vp-radius);
+  cursor: pointer;
+  transition: background var(--vp-transition);
+}
+
+.vp-space-header:hover {
+  background: var(--vp-bg-hover);
+}
+
+.vp-space-title-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.vp-chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vp-fg-muted);
+  transition: transform var(--vp-transition), color var(--vp-transition);
+}
+
+.vp-chevron svg {
+  width: 12px;
+  height: 12px;
+}
+
+.vp-is-collapsed > .vp-space-header .vp-chevron,
+.vp-folder.vp-folder-collapsed > .vp-folder-row .vp-chevron {
+  transform: rotate(-90deg);
+}
+
+.vp-space-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vp-accent);
+}
+
+.vp-space-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.vp-space-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--vp-fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vp-space-header:hover .vp-space-name {
+  color: var(--vp-fg);
+}
+
+.vp-space-count {
+  font-size: 10px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: var(--vp-bg-hover);
+  color: var(--vp-fg-muted);
+  flex-shrink: 0;
+}
+
+/* Botões de ação no cabeçalho do Space e das linhas */
+.vp-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.vp-icon-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--vp-fg-muted);
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: var(--vp-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--vp-transition), color var(--vp-transition), opacity var(--vp-transition);
+}
+
+.vp-icon-btn:hover {
+  background: var(--vp-bg-active);
+  color: var(--vp-fg);
+}
+
+.vp-icon-btn.vp-danger:hover {
+  background: rgba(239, 68, 68, 0.16);
+  color: var(--vp-danger);
+}
+
+.vp-icon-btn svg {
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+}
+
+/* Corpo rolável do Space */
+.vp-space-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: var(--vp-max-height);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--vp-bg-active) transparent;
+}
+
+.vp-space-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.vp-space-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.vp-space-body::-webkit-scrollbar-thumb {
+  background: var(--vp-bg-active);
+  border-radius: 999px;
+}
+
+#vp-space-root.vp-is-collapsed .vp-space-body {
+  display: none;
+}
+
+/* Estado vazio elegante */
+.vp-empty-state {
+  padding: 10px 8px;
+  margin: 2px 4px;
+  border: 1px dashed var(--vp-border);
+  border-radius: var(--vp-radius);
+  text-align: center;
+  font-size: 11px;
+  color: var(--vp-fg-muted);
+  line-height: 1.4;
+  transition: border-color var(--vp-transition), background var(--vp-transition);
+}
+
+.vp-empty-state.vp-drag-over {
+  border-color: var(--vp-accent);
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--vp-fg);
+}
+
+.vp-empty-cta {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--vp-border);
+  border-radius: var(--vp-radius-sm);
+  background: var(--vp-bg-hover);
+  color: var(--vp-fg);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--vp-transition), border-color var(--vp-transition);
+}
+
+.vp-empty-cta:hover {
+  background: var(--vp-bg-active);
+  border-color: var(--vp-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Pastas (Folders) estilo Zen Browser
+   -------------------------------------------------------------------------- */
+.vp-folder {
+  display: flex;
+  flex-direction: column;
+}
+
+.vp-folder-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 5px;
+  border-radius: var(--vp-radius);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--vp-transition), box-shadow var(--vp-transition);
+}
+
+.vp-folder-row:hover {
+  background: var(--vp-bg-hover);
+}
+
+.vp-folder-row.vp-drag-over {
+  background: rgba(99, 102, 241, 0.18);
+  box-shadow: inset 0 0 0 1.5px var(--vp-accent);
+}
+
+.vp-folder-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vp-folder-color, var(--vp-fg-muted));
+}
+
+.vp-folder-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vp-folder-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--vp-fg);
+}
+
+.vp-folder-badge {
+  font-size: 10px;
+  color: var(--vp-fg-muted);
+  padding: 1px 4px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.vp-folder-row .vp-row-actions {
+  display: none;
+  align-items: center;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.vp-folder-row:hover .vp-row-actions,
+.vp-folder-row:focus-within .vp-row-actions {
+  display: flex;
+}
+
+.vp-folder-row:hover .vp-folder-badge {
+  display: none;
+}
+
+/* Conteúdo da pasta com linha guia vertical (Zen tree guide) */
+.vp-folder-children {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-left: 13px;
+  padding-left: 7px;
+  border-left: 1px solid var(--vp-border);
+  margin-top: 1px;
+  margin-bottom: 2px;
+}
+
+.vp-folder.vp-folder-collapsed > .vp-folder-children {
+  display: none;
+}
+
+.vp-folder-empty-hint {
+  font-size: 11px;
+  color: var(--vp-fg-muted);
+  opacity: 0.72;
+  padding: 5px 6px;
+  border-radius: var(--vp-radius-sm);
+  cursor: pointer;
+  transition: background var(--vp-transition), opacity var(--vp-transition);
+}
+
+.vp-folder-empty-hint:hover {
+  background: var(--vp-bg-hover);
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Itens (Sites, PDFs abertos, arquivos locais)
+   -------------------------------------------------------------------------- */
+.vp-item-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 29px;
+  padding: 0 6px;
+  border-radius: var(--vp-radius);
+  cursor: pointer;
+  position: relative;
+  transition: background var(--vp-transition), opacity var(--vp-transition), box-shadow var(--vp-transition);
+}
+
+.vp-item-row:hover {
+  background: var(--vp-bg-hover);
+}
+
+.vp-item-row.vp-item-unloaded {
+  opacity: 0.78;
+}
+
+.vp-item-row.vp-item-unloaded:hover {
+  opacity: 1;
+}
+
+.vp-item-row.vp-item-active {
+  background: var(--vp-bg-active);
+  box-shadow: inset 2px 0 0 0 var(--vp-accent);
+  opacity: 1;
+}
+
+.vp-item-row.vp-drag-over {
+  box-shadow: inset 0 -2px 0 0 var(--vp-accent);
+}
+
+.vp-item-favicon-wrap {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.vp-item-favicon {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  object-fit: contain;
+  display: block;
+}
+
+.vp-item-type-svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.vp-item-type-pdf {
+  color: var(--vp-pdf);
+}
+
+.vp-item-type-file {
+  color: #60a5fa;
+}
+
+.vp-item-type-web {
+  color: var(--vp-fg-muted);
+}
+
+/* Indicador de aba aberta (ponto discreto no canto do ícone) */
+.vp-open-indicator {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vp-open-dot);
+  box-shadow: 0 0 0 1.5px var(--vp-surface);
+  display: none;
+}
+
+.vp-item-row.vp-item-open .vp-open-indicator {
+  display: block;
+}
+
+.vp-item-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--vp-fg);
+}
+
+.vp-item-pdf-pill {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(248, 113, 113, 0.16);
+  color: var(--vp-pdf);
+  flex-shrink: 0;
+}
+
+.vp-item-row .vp-row-actions {
+  display: none;
+  align-items: center;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.vp-item-row:hover .vp-row-actions {
+  display: flex;
+}
+
+.vp-item-row:hover .vp-item-pdf-pill {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Input Inline (Criar pasta / Renomear sem usar window.prompt)
+   -------------------------------------------------------------------------- */
+.vp-inline-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 5px;
+  height: 30px;
+}
+
+.vp-inline-input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: var(--vp-radius-sm);
+  border: 1px solid var(--vp-accent);
+  background: var(--vp-surface-elevated);
+  color: var(--vp-fg);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22);
+}
+
+/* --------------------------------------------------------------------------
+   Dropzone na raiz do Space
+   -------------------------------------------------------------------------- */
+.vp-root-dropzone.vp-drag-over {
+  background: rgba(99, 102, 241, 0.12);
+  border-radius: var(--vp-radius);
+  box-shadow: inset 0 0 0 1.5px var(--vp-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Menu de Contexto & Popovers (Portal fixo no body)
+   -------------------------------------------------------------------------- */
+.vp-menu {
+  position: fixed;
+  z-index: 999999;
+  min-width: 196px;
+  max-width: 270px;
+  padding: 5px;
+  border-radius: 9px;
+  background: var(--vp-surface-elevated);
+  border: 1px solid var(--vp-border);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  color: var(--vp-fg);
+  font-size: 12px;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  backdrop-filter: blur(14px);
+}
+
+.vp-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--vp-fg);
+  font-size: 12px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--vp-transition);
+}
+
+.vp-menu-item:hover {
+  background: var(--vp-bg-hover);
+}
+
+.vp-menu-item.vp-danger {
+  color: var(--vp-danger);
+}
+
+.vp-menu-item.vp-danger:hover {
+  background: rgba(239, 68, 68, 0.14);
+}
+
+.vp-menu-item svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.vp-menu-sep {
+  height: 1px;
+  background: var(--vp-border);
+  margin: 3px 4px;
+}
+
+.vp-menu-label {
+  padding: 4px 8px 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vp-fg-muted);
+}
+
+/* Paleta de cores no menu da pasta */
+.vp-color-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  flex-wrap: wrap;
+}
+
+.vp-color-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+
+.vp-color-swatch:hover {
+  transform: scale(1.18);
+}
+
+.vp-color-swatch.vp-selected {
+  border-color: var(--vp-fg);
+  transform: scale(1.12);
+}
+
+/* --------------------------------------------------------------------------
+   Modal próprio (Adicionar abas abertas / URL manual / Importar backup)
+   -------------------------------------------------------------------------- */
+.vp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000000;
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.vp-modal {
+  width: 100%;
+  max-width: 420px;
+  max-height: 80vh;
+  background: var(--vp-surface-elevated);
+  border: 1px solid var(--vp-border);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  color: var(--vp-fg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.vp-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--vp-border);
+}
+
+.vp-modal-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.vp-modal-body {
+  padding: 12px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vp-field label {
+  font-size: 11.5px;
+  color: var(--vp-fg-muted);
+  font-weight: 500;
+}
+
+.vp-input,
+.vp-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--vp-border);
+  background: var(--vp-surface);
+  color: var(--vp-fg);
+  font-size: 12.5px;
+  font-family: inherit;
+  outline: none;
+}
+
+.vp-input:focus,
+.vp-textarea:focus {
+  border-color: var(--vp-accent);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+.vp-textarea {
+  min-height: 110px;
+  resize: vertical;
+  font-family: monospace;
+  font-size: 11.5px;
+}
+
+.vp-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--vp-border);
+}
+
+.vp-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--vp-border);
+  background: var(--vp-bg-hover);
+  color: var(--vp-fg);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background var(--vp-transition);
+}
+
+.vp-btn:hover {
+  background: var(--vp-bg-active);
+}
+
+.vp-btn-primary {
+  background: var(--vp-accent);
+  border-color: var(--vp-accent);
+  color: var(--vp-accent-fg);
+}
+
+.vp-btn-primary:hover {
+  filter: brightness(1.08);
+  background: var(--vp-accent);
+}
+
+/* Lista de abas abertas dentro do modal */
+.vp-tab-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 310px;
+  overflow-y: auto;
+}
+
+.vp-tab-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background var(--vp-transition), border-color var(--vp-transition);
+}
+
+.vp-tab-picker-row:hover {
+  background: var(--vp-bg-hover);
+}
+
+.vp-tab-picker-row.vp-picked {
+  background: rgba(99, 102, 241, 0.14);
+  border-color: var(--vp-accent);
+}
+
+.vp-tab-picker-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.vp-tab-picker-title {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vp-tab-picker-url {
+  font-size: 10.5px;
+  color: var(--vp-fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Toast de feedback discreto */
+.vp-toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 1000001;
+  background: var(--vp-surface-elevated);
+  color: var(--vp-fg);
+  border: 1px solid var(--vp-border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.vp-toast.vp-toast-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
