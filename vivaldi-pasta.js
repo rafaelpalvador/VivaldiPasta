@@ -436,13 +436,20 @@
   // =========================================================================
   // Toast & Menus / Modais (sem window.prompt / alert)
   // =========================================================================
+  function getPortalRoot() {
+    return document.getElementById('browser') || document.body;
+  }
+
   function showToast(message) {
+    const host = getPortalRoot();
     let el = document.getElementById('vp-toast');
     if (!el) {
       el = document.createElement('div');
       el.id = 'vp-toast';
       el.className = 'vp-toast';
-      document.body.appendChild(el);
+      host.appendChild(el);
+    } else if (el.parentNode !== host) {
+      host.appendChild(el);
     }
     el.textContent = message;
     el.classList.add('vp-toast-visible');
@@ -478,7 +485,7 @@
     });
 
     builder(menu);
-    document.body.appendChild(menu);
+    getPortalRoot().appendChild(menu);
 
     // Mantém o menu dentro da viewport
     const rect = menu.getBoundingClientRect();
@@ -747,7 +754,7 @@
     });
 
     backdrop.appendChild(modal);
-    document.body.appendChild(backdrop);
+    getPortalRoot().appendChild(backdrop);
     activeModal = backdrop;
   }
 
@@ -817,7 +824,7 @@
     modal.querySelector('[data-confirm]').addEventListener('click', submit);
 
     backdrop.appendChild(modal);
-    document.body.appendChild(backdrop);
+    getPortalRoot().appendChild(backdrop);
     activeModal = backdrop;
     setTimeout(() => urlInput.focus(), 20);
   }
@@ -869,7 +876,7 @@
     });
 
     backdrop.appendChild(modal);
-    document.body.appendChild(backdrop);
+    getPortalRoot().appendChild(backdrop);
     activeModal = backdrop;
     setTimeout(() => textarea.focus(), 20);
   }
@@ -1818,19 +1825,11 @@
     if (state.folders.length === 0 && state.rootItems.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'vp-empty-state';
-      empty.innerHTML = 'Organize sites e PDFs em pastas';
-
-      const cta = document.createElement('button');
-      cta.type = 'button';
-      cta.className = 'vp-empty-cta';
-      cta.innerHTML = `${ICONS.folderPlus}<span>Criar pasta</span>`;
-      cta.addEventListener('click', (e) => {
+      empty.innerHTML = `<span>Nova pasta (sites, PDFs...)</span>${ICONS.folderPlus}`;
+      empty.addEventListener('click', (e) => {
         e.stopPropagation();
         startInlineCreateFolder(null);
       });
-
-      empty.appendChild(document.createElement('br'));
-      empty.appendChild(cta);
 
       empty.addEventListener('dragover', (e) => {
         e.preventDefault();
@@ -1857,7 +1856,13 @@
   // Motor de Posicionamento (Abaixo dos apps fixados e acima das abas)
   // =========================================================================
   function getTabStrip() {
-    return document.querySelector('#tabs-container .tab-strip');
+    const strips = Array.from(document.querySelectorAll('#tabs-container .tab-strip'));
+    if (strips.length === 0) return null;
+    if (strips.length === 1) return strips[0];
+    const unpinnedStrip = strips.find(
+      (s) => !s.classList.contains('pinned') && !s.closest('.pinned, .pinned-tabs')
+    );
+    return unpinnedStrip || strips[strips.length - 1];
   }
 
   function isVerticalTabBar() {
@@ -1894,20 +1899,24 @@
     spacer.style.top = `${Math.ceil(maxBottom + 16)}px`;
   }
 
+  function clearInsideStripMode(tabStrip) {
+    tabStrip.classList.remove('vp-abs-mode', 'vp-flow-mode');
+    tabStrip.style.removeProperty('--vp-space-top');
+    tabStrip.style.removeProperty('--vp-space-offset');
+    const spacer = tabStrip.querySelector('#vp-scroll-spacer');
+    if (spacer) spacer.remove();
+  }
+
   function computeLayout() {
     layoutRaf = null;
+    const tabsContainer = document.getElementById('tabs-container');
     const tabStrip = getTabStrip();
-    if (!tabStrip || !spaceRoot) return;
+    if (!tabsContainer || !tabStrip || !spaceRoot) return;
 
     if (!isVerticalTabBar()) {
-      tabStrip.classList.remove('vp-abs-mode', 'vp-flow-mode');
-      tabStrip.style.removeProperty('--vp-space-top');
-      tabStrip.style.removeProperty('--vp-space-offset');
+      spaceRoot.classList.remove('vp-sibling-mode');
+      clearInsideStripMode(tabStrip);
       return;
-    }
-
-    if (spaceRoot.parentNode !== tabStrip) {
-      tabStrip.appendChild(spaceRoot);
     }
 
     const allTabPositions = Array.from(tabStrip.querySelectorAll('.tab-position'));
@@ -1917,6 +1926,25 @@
     const unpinnedPositions = allTabPositions.filter(
       (el) => !el.classList.contains('is-pinned') && !el.querySelector('.tab.pinned')
     );
+
+    // MODO 1 (Vivaldi 7.6+ / 8.x ou quando não há abas fixadas dentro da .tab-strip):
+    // Monta o Space FORA da .tab-strip, diretamente dentro de #tabs-container logo antes de .resize.
+    // Assim fica exatamente abaixo dos apps fixados e acima das abas, sem gerar scrollbar nem corte!
+    const stripHost = tabStrip.closest('#tabs-container > *');
+    if (pinnedPositions.length === 0 && stripHost && stripHost.parentNode === tabsContainer) {
+      clearInsideStripMode(tabStrip);
+      spaceRoot.classList.add('vp-sibling-mode');
+      if (spaceRoot.parentNode !== tabsContainer || spaceRoot.nextSibling !== stripHost) {
+        tabsContainer.insertBefore(spaceRoot, stripHost);
+      }
+      return;
+    }
+
+    // MODO 2/3 (Vivaldi clássico onde abas fixadas ficam dentro da mesma .tab-strip)
+    spaceRoot.classList.remove('vp-sibling-mode');
+    if (spaceRoot.parentNode !== tabStrip) {
+      tabStrip.appendChild(spaceRoot);
+    }
 
     const sampleTab = unpinnedPositions[0] || pinnedPositions[0];
     const isAbsolute = sampleTab ? getComputedStyle(sampleTab).position === 'absolute' : true;
@@ -1940,7 +1968,7 @@
       return;
     }
 
-    // Modo padrão Vivaldi (position: absolute + --PositionY)
+    // Modo padrão Vivaldi clássico (position: absolute + --PositionY)
     tabStrip.classList.remove('vp-flow-mode');
     tabStrip.classList.add('vp-abs-mode');
 
@@ -2002,8 +2030,9 @@
   // Montagem & Observadores (sobrevive a troca de Workspaces e lado das abas)
   // =========================================================================
   function mountIfNeeded() {
+    const tabsContainer = document.getElementById('tabs-container');
     const tabStrip = getTabStrip();
-    if (!tabStrip) return false;
+    if (!tabsContainer || !tabStrip) return false;
 
     if (!spaceRoot) {
       spaceRoot = document.createElement('section');
@@ -2018,8 +2047,13 @@
       renderSpace();
     }
 
-    if (spaceRoot.parentNode !== tabStrip) {
-      tabStrip.appendChild(spaceRoot);
+    if (!document.contains(spaceRoot)) {
+      const stripHost = tabStrip.closest('#tabs-container > *');
+      if (stripHost && stripHost.parentNode === tabsContainer) {
+        tabsContainer.insertBefore(spaceRoot, stripHost);
+      } else {
+        tabStrip.appendChild(spaceRoot);
+      }
     }
 
     if (observedTabStrip !== tabStrip) {

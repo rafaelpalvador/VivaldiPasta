@@ -5,22 +5,6 @@
 
 :root {
   --vp-css-loaded: 1;
-  --vp-radius: var(--radiusHalf, 6px);
-  --vp-radius-sm: 4px;
-  --vp-transition: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --vp-max-height: 44vh;
-  --vp-fg: var(--colorFg, #e8e8ea);
-  --vp-fg-muted: var(--colorFgFadedMost, var(--colorFgFaded, rgba(255, 255, 255, 0.62)));
-  --vp-bg-hover: var(--colorFgAlpha, rgba(255, 255, 255, 0.08));
-  --vp-bg-active: var(--colorBgLightIntense, rgba(255, 255, 255, 0.14));
-  --vp-border: var(--colorBorderSubtle, var(--colorBorder, rgba(255, 255, 255, 0.12)));
-  --vp-accent: var(--colorHighlightBg, var(--colorAccentBg, #6366f1));
-  --vp-accent-fg: var(--colorHighlightFg, #ffffff);
-  --vp-surface: var(--colorBg, #1e1e22);
-  --vp-surface-elevated: var(--colorBgLight, #28282e);
-  --vp-danger: #ef4444;
-  --vp-pdf: #f87171;
-  --vp-open-dot: #34d399;
 }
 
 /* Só exibe no modo de abas laterais (Esquerda ou Direita) */
@@ -29,9 +13,28 @@
   box-sizing: border-box;
   font-family: inherit;
   font-size: 12.5px;
-  color: var(--vp-fg);
+  /* Herda a cor real da barra de abas do Vivaldi (funciona em tema claro, escuro e accent) */
+  color: inherit;
   user-select: none;
   -webkit-user-select: none;
+
+  /* Tokens adaptativos baseados em currentColor (zero texto branco em tema claro!) */
+  --vp-radius: var(--radiusHalf, 6px);
+  --vp-radius-sm: 4px;
+  --vp-transition: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vp-max-height: 44vh;
+  --vp-fg: currentColor;
+  --vp-fg-muted: color-mix(in srgb, currentColor 65%, transparent);
+  --vp-bg-hover: color-mix(in srgb, currentColor 9%, transparent);
+  --vp-bg-active: color-mix(in srgb, currentColor 16%, transparent);
+  --vp-border: color-mix(in srgb, currentColor 16%, transparent);
+  --vp-accent: var(--colorHighlightBg, var(--colorAccentBg, #6366f1));
+  --vp-accent-fg: var(--colorHighlightFg, #ffffff);
+  --vp-surface: var(--colorBg, #25262c);
+  --vp-surface-elevated: var(--colorBgLight, var(--colorBg, #2c2d34));
+  --vp-danger: #ef4444;
+  --vp-pdf: #ef4444;
+  --vp-open-dot: #10b981;
 }
 
 #browser:is(.tabs-left, .tabs-right) #vp-space-root,
@@ -41,9 +44,27 @@
 }
 
 /* --------------------------------------------------------------------------
-   Posicionamento dentro da .tab-strip
-   Modo 1 (Padrão Vivaldi): position: absolute usando --PositionY
+   Modo 1 (Vivaldi 7.6+ / 8.x — Sibling Mode dentro de #tabs-container)
+   Fica fora da .tab-strip, logo abaixo dos apps fixados e acima das abas,
+   sem gerar barra de rolagem indesejada nem ser cortado pelo botão "+".
    -------------------------------------------------------------------------- */
+#browser:is(.tabs-left, .tabs-right) #tabs-container > #vp-space-root.vp-sibling-mode,
+#tabs-container:is(.left, .right) > #vp-space-root.vp-sibling-mode {
+  position: relative;
+  flex: 0 0 auto;
+  width: auto;
+  margin: 4px 6px 6px 6px;
+  z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   Modo 2 (Vivaldi clássico onde abas fixadas ficam dentro da .tab-strip)
+   -------------------------------------------------------------------------- */
+#browser:is(.tabs-left, .tabs-right) #tabs-container:has(.tab-strip.vp-abs-mode) > .resize {
+  flex: 1 1 auto !important;
+  max-height: none !important;
+}
+
 #browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode #vp-space-root {
   position: absolute;
   top: var(--vp-space-top, 4px);
@@ -52,7 +73,6 @@
   z-index: 3;
 }
 
-/* Empurra suavemente todas as abas NÃO fixadas e o botão Nova Aba (+) */
 #browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > span > .tab-position:not(.is-pinned),
 #browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .tab-position:not(.is-pinned),
 #browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .toolbar-tabbar-after,
@@ -62,13 +82,11 @@
   transition: margin-top 140ms ease-out;
 }
 
-/* Oculta separador nativo duplicado quando o Space está ativo */
 #browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-abs-mode > .separator {
   opacity: 0 !important;
   pointer-events: none !important;
 }
 
-/* Espaçador invisível para a barra de rolagem alcançar o fim das abas deslocadas */
 #vp-scroll-spacer {
   position: absolute;
   left: 0;
@@ -79,7 +97,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Modo 2 (Compatibilidade com mods CSS que usam flex/grid na .tab-strip)
+   Modo 3 (Compatibilidade com mods CSS que usam flex/grid na .tab-strip)
    -------------------------------------------------------------------------- */
 #browser:is(.tabs-left, .tabs-right) #tabs-container .tab-strip.vp-flow-mode #vp-space-root {
   position: relative;
@@ -230,7 +248,7 @@
   pointer-events: none;
 }
 
-/* Corpo rolável do Space */
+/* Corpo rolável do Space (só mostra scroll se tiver muitas pastas) */
 .vp-space-body {
   display: flex;
   flex-direction: column;
@@ -260,44 +278,35 @@
   display: none;
 }
 
-/* Estado vazio elegante */
+/* Estado vazio compacto e elegante */
 .vp-empty-state {
-  padding: 10px 8px;
-  margin: 2px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  margin: 2px 2px 0 2px;
   border: 1px dashed var(--vp-border);
   border-radius: var(--vp-radius);
-  text-align: center;
   font-size: 11px;
   color: var(--vp-fg-muted);
-  line-height: 1.4;
-  transition: border-color var(--vp-transition), background var(--vp-transition);
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color var(--vp-transition), background var(--vp-transition), color var(--vp-transition);
 }
 
+.vp-empty-state:hover,
 .vp-empty-state.vp-drag-over {
   border-color: var(--vp-accent);
-  background: rgba(99, 102, 241, 0.1);
-  color: var(--vp-fg);
-}
-
-.vp-empty-cta {
-  margin-top: 6px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border: 1px solid var(--vp-border);
-  border-radius: var(--vp-radius-sm);
   background: var(--vp-bg-hover);
   color: var(--vp-fg);
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background var(--vp-transition), border-color var(--vp-transition);
 }
 
-.vp-empty-cta:hover {
-  background: var(--vp-bg-active);
-  border-color: var(--vp-accent);
+.vp-empty-state svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  opacity: 0.85;
 }
 
 /* --------------------------------------------------------------------------
@@ -325,7 +334,7 @@
 }
 
 .vp-folder-row.vp-drag-over {
-  background: rgba(99, 102, 241, 0.18);
+  background: color-mix(in srgb, var(--vp-accent) 18%, transparent);
   box-shadow: inset 0 0 0 1.5px var(--vp-accent);
 }
 
@@ -398,7 +407,7 @@
 .vp-folder-empty-hint {
   font-size: 11px;
   color: var(--vp-fg-muted);
-  opacity: 0.72;
+  opacity: 0.78;
   padding: 5px 6px;
   border-radius: var(--vp-radius-sm);
   cursor: pointer;
@@ -476,14 +485,14 @@
 }
 
 .vp-item-type-file {
-  color: #60a5fa;
+  color: #3b82f6;
 }
 
 .vp-item-type-web {
   color: var(--vp-fg-muted);
 }
 
-/* Indicador de aba aberta (ponto discreto no canto do ícone) */
+/* Indicador de aba aberta (ponto verde discreto no canto do ícone) */
 .vp-open-indicator {
   position: absolute;
   right: -2px;
@@ -516,7 +525,7 @@
   letter-spacing: 0.04em;
   padding: 1px 4px;
   border-radius: 3px;
-  background: rgba(248, 113, 113, 0.16);
+  background: rgba(239, 68, 68, 0.14);
   color: var(--vp-pdf);
   flex-shrink: 0;
 }
@@ -554,26 +563,42 @@
   padding: 0 7px;
   border-radius: var(--vp-radius-sm);
   border: 1px solid var(--vp-accent);
-  background: var(--vp-surface-elevated);
-  color: var(--vp-fg);
+  background: var(--vp-surface);
+  color: var(--colorFg, currentColor);
   font-size: 12px;
   font-family: inherit;
   outline: none;
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vp-accent) 25%, transparent);
 }
 
 /* --------------------------------------------------------------------------
    Dropzone na raiz do Space
    -------------------------------------------------------------------------- */
 .vp-root-dropzone.vp-drag-over {
-  background: rgba(99, 102, 241, 0.12);
+  background: color-mix(in srgb, var(--vp-accent) 12%, transparent);
   border-radius: var(--vp-radius);
   box-shadow: inset 0 0 0 1.5px var(--vp-accent);
 }
 
 /* --------------------------------------------------------------------------
-   Menu de Contexto & Popovers (Portal fixo no body)
+   Menu de Contexto, Modal e Toast (montados dentro de #browser p/ herdar tema!)
    -------------------------------------------------------------------------- */
+.vp-menu,
+.vp-modal,
+.vp-toast {
+  --vp-fg: var(--colorFg, #1f2328);
+  --vp-fg-muted: color-mix(in srgb, var(--colorFg, #1f2328) 65%, transparent);
+  --vp-bg-hover: color-mix(in srgb, var(--colorFg, #1f2328) 9%, transparent);
+  --vp-bg-active: color-mix(in srgb, var(--colorFg, #1f2328) 15%, transparent);
+  --vp-border: var(--colorBorder, color-mix(in srgb, var(--colorFg, #1f2328) 18%, transparent));
+  --vp-accent: var(--colorHighlightBg, var(--colorAccentBg, #6366f1));
+  --vp-accent-fg: var(--colorHighlightFg, #ffffff);
+  --vp-surface: var(--colorBg, #ffffff);
+  --vp-surface-elevated: var(--colorBgLight, var(--colorBg, #ffffff));
+  --vp-danger: #ef4444;
+  --vp-pdf: #ef4444;
+}
+
 .vp-menu {
   position: fixed;
   z-index: 999999;
@@ -583,7 +608,7 @@
   border-radius: 9px;
   background: var(--vp-surface-elevated);
   border: 1px solid var(--vp-border);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
   color: var(--vp-fg);
   font-size: 12px;
   font-family: inherit;
@@ -607,7 +632,7 @@
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background var(--vp-transition);
+  transition: background 140ms ease;
 }
 
 .vp-menu-item:hover {
@@ -672,14 +697,12 @@
   transform: scale(1.12);
 }
 
-/* --------------------------------------------------------------------------
-   Modal próprio (Adicionar abas abertas / URL manual / Importar backup)
-   -------------------------------------------------------------------------- */
+/* Modal próprio */
 .vp-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1000000;
-  background: rgba(0, 0, 0, 0.48);
+  background: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -694,7 +717,7 @@
   background: var(--vp-surface-elevated);
   border: 1px solid var(--vp-border);
   border-radius: 12px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
   color: var(--vp-fg);
   display: flex;
   flex-direction: column;
@@ -753,7 +776,7 @@
 .vp-input:focus,
 .vp-textarea:focus {
   border-color: var(--vp-accent);
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vp-accent) 22%, transparent);
 }
 
 .vp-textarea {
@@ -781,7 +804,7 @@
   font-weight: 500;
   cursor: pointer;
   font-family: inherit;
-  transition: background var(--vp-transition);
+  transition: background 140ms ease;
 }
 
 .vp-btn:hover {
@@ -816,7 +839,7 @@
   border-radius: 7px;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: background var(--vp-transition), border-color var(--vp-transition);
+  transition: background 140ms ease, border-color 140ms ease;
 }
 
 .vp-tab-picker-row:hover {
@@ -824,7 +847,7 @@
 }
 
 .vp-tab-picker-row.vp-picked {
-  background: rgba(99, 102, 241, 0.14);
+  background: color-mix(in srgb, var(--vp-accent) 14%, transparent);
   border-color: var(--vp-accent);
 }
 
@@ -865,7 +888,7 @@
   border-radius: 8px;
   padding: 8px 14px;
   font-size: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease, transform 180ms ease;
