@@ -117,27 +117,27 @@
 }
 
 /* --------------------------------------------------------------------------
-   Container do "Space" (estilo Zen Browser)
+   Container do "Space" (estética fiel ao Zen Browser)
    -------------------------------------------------------------------------- */
 #vp-space-root {
-  border-top: 1px solid var(--vp-border);
+  border-top: none;
   border-bottom: 1px solid var(--vp-border);
-  padding: 5px 0 6px 0;
+  padding: 2px 0 8px 0;
   gap: 2px;
   background: transparent;
 }
 
 #vp-space-root.vp-is-collapsed {
-  padding: 4px 0;
+  padding: 2px 0 6px 0;
 }
 
-/* Cabeçalho do Space */
+/* Cabeçalho do Space (💫 Space) */
 .vp-space-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  height: 28px;
+  height: 30px;
   padding: 0 6px;
   border-radius: var(--vp-radius);
   cursor: pointer;
@@ -151,52 +151,54 @@
 .vp-space-title-group {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 7px;
   min-width: 0;
   flex: 1;
 }
 
 .vp-chevron {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--vp-fg-muted);
-  transition: transform var(--vp-transition), color var(--vp-transition);
+  opacity: 0;
+  margin-left: -2px;
+  transition: transform var(--vp-transition), opacity var(--vp-transition), color var(--vp-transition);
+}
+
+.vp-space-header:hover .vp-chevron,
+#vp-space-root.vp-is-collapsed > .vp-space-header .vp-chevron {
+  opacity: 0.85;
 }
 
 .vp-chevron svg {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
 }
 
-.vp-is-collapsed > .vp-space-header .vp-chevron,
-.vp-folder.vp-folder-collapsed > .vp-folder-row .vp-chevron {
+.vp-is-collapsed > .vp-space-header .vp-chevron {
   transform: rotate(-90deg);
 }
 
 .vp-space-icon {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--vp-accent);
-}
-
-.vp-space-icon svg {
-  width: 13px;
-  height: 13px;
+  font-size: 14px;
+  line-height: 1;
 }
 
 .vp-space-name {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--vp-fg-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -217,12 +219,19 @@
   flex-shrink: 0;
 }
 
-/* Botões de ação no cabeçalho do Space e das linhas */
+/* Botões de ação discretos no cabeçalho (aparecem ao passar o mouse, igual Zen) */
 .vp-actions {
   display: flex;
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
+  opacity: 0.35;
+  transition: opacity var(--vp-transition);
+}
+
+.vp-space-header:hover .vp-actions,
+.vp-space-header:focus-within .vp-actions {
+  opacity: 1;
 }
 
 .vp-icon-btn {
@@ -297,7 +306,7 @@
   margin: 2px 2px 0 2px;
   border: 1px dashed var(--vp-border);
   border-radius: var(--vp-radius);
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--vp-fg-muted);
   line-height: 1.3;
   cursor: pointer;
@@ -319,7 +328,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Pastas (Folders) estilo Zen Browser
+   Pastas (Folders) estilo Zen Browser (ícone vazado limpo, sem seta extra)
    -------------------------------------------------------------------------- */
 .vp-folder {
   display: flex;
@@ -329,9 +338,9 @@
 .vp-folder-row {
   display: flex;
   align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 5px;
+  gap: 9px;
+  height: 32px;
+  padding: 0 7px;
   border-radius: var(--vp-radius);
   cursor: pointer;
   position: relative;
@@ -348,25 +357,26 @@
 }
 
 .vp-folder-icon {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--vp-folder-color, var(--vp-fg-muted));
+  color: var(--vp-folder-color, var(--vp-fg));
+  opacity: 0.88;
 }
 
 .vp-folder-icon svg {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
 }
 
 .vp-folder-label {
   flex: 1;
   min-width: 0;
-  font-size: 12.5px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -379,6 +389,7 @@
   padding: 1px 4px;
   border-radius: 999px;
   flex-shrink: 0;
+  opacity: 0.7;
 }
 
 .vp-folder-row .vp-row-actions {
@@ -397,16 +408,14 @@
   display: none;
 }
 
-/* Conteúdo da pasta com linha guia vertical (Zen tree guide) */
+/* Conteúdo da pasta com recuo limpo igual ao Zen Browser */
 .vp-folder-children {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  margin-left: 13px;
-  padding-left: 7px;
-  border-left: 1px solid var(--vp-border);
+  gap: 2px;
+  padding-left: 14px;
   margin-top: 1px;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .vp-folder.vp-folder-collapsed > .vp-folder-children {
@@ -414,10 +423,10 @@
 }
 
 .vp-folder-empty-hint {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--vp-fg-muted);
-  opacity: 0.78;
-  padding: 5px 6px;
+  opacity: 0.72;
+  padding: 5px 8px;
   border-radius: var(--vp-radius-sm);
   cursor: pointer;
   transition: background var(--vp-transition), opacity var(--vp-transition);
@@ -434,9 +443,9 @@
 .vp-item-row {
   display: flex;
   align-items: center;
-  gap: 7px;
-  height: 29px;
-  padding: 0 6px;
+  gap: 9px;
+  height: 31px;
+  padding: 0 7px;
   border-radius: var(--vp-radius);
   cursor: pointer;
   position: relative;

@@ -33,9 +33,9 @@
     space:
       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="2.2"/><path d="M6 2.5v11"/></svg>',
     folderClosed:
-      '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.75 3A1.75 1.75 0 0 0 0 4.75v7.5C0 13.216.784 14 1.75 14h12.5A1.75 1.75 0 0 0 16 12.25v-6.5A1.75 1.75 0 0 0 14.25 4H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 2.26 5.55 2 5 2H1.75A1.75 1.75 0 0 0 0 3.75z" opacity="0.92"/></svg>',
+      '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 4.75A1.75 1.75 0 0 1 4 3h2.6c.48 0 .93.22 1.23.6l.64.8c.3.38.75.6 1.23.6H14a1.75 1.75 0 0 1 1.75 1.75v6.5A1.75 1.75 0 0 1 14 15H4a1.75 1.75 0 0 1-1.75-1.75v-8.5z"/></svg>',
     folderOpen:
-      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.3c.4 0 .78.18 1.03.5l.67.85c.25.32.63.5 1.03.5H12.5A1.5 1.5 0 0 1 14 6.35V7H4.2a1.4 1.4 0 0 0-1.35 1.02L1.7 12.2A1 1 0 0 1 2 11.5v-7z"/><path d="M2.2 12.5l1.15-4.3A1 1 0 0 1 4.32 7.5h9.86a.8.8 0 0 1 .77 1.02l-1.08 3.8A1.2 1.2 0 0 1 12.7 13H3a.8.8 0 0 1-.8-.5z" fill="currentColor" fill-opacity="0.22"/></svg>',
+      '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.2A1.7 1.7 0 0 1 4.2 3.5h2.5c.46 0 .9.21 1.19.57l.62.76c.29.36.73.57 1.19.57h3.8a1.7 1.7 0 0 1 1.7 1.7v.65H4.9a1.6 1.6 0 0 0-1.53 1.15L2.5 12.2v-7z"/><path d="M2.7 13.7l1.2-4.4a1.3 1.3 0 0 1 1.25-.95h10.1a1 1 0 0 1 .96 1.28l-1.15 4.1a1.5 1.5 0 0 1-1.45 1.07H3.6a1 1 0 0 1-.9-1.1z" fill="currentColor" fill-opacity="0.16"/></svg>',
     plus:
       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>',
     folderPlus:
@@ -1397,10 +1397,6 @@
       row.style.setProperty('--vp-folder-color', folder.color);
     }
 
-    const chevron = document.createElement('span');
-    chevron.className = 'vp-chevron';
-    chevron.innerHTML = ICONS.chevron;
-
     const icon = document.createElement('span');
     icon.className = 'vp-folder-icon';
     icon.innerHTML = folder.collapsed ? ICONS.folderClosed : ICONS.folderOpen;
@@ -1440,7 +1436,7 @@
     });
 
     actions.append(addCurrentBtn, moreBtn);
-    row.append(chevron, icon, label, badge, actions);
+    row.append(icon, label, badge, actions);
 
     // Clique na pasta alterna expandir / recolher
     row.addEventListener('click', (e) => {
@@ -1707,19 +1703,19 @@
     const titleGroup = document.createElement('div');
     titleGroup.className = 'vp-space-title-group';
 
-    const chevron = document.createElement('span');
-    chevron.className = 'vp-chevron';
-    chevron.innerHTML = ICONS.chevron;
-
     const spaceIcon = document.createElement('span');
     spaceIcon.className = 'vp-space-icon';
-    spaceIcon.innerHTML = ICONS.space;
+    spaceIcon.textContent = '💫';
 
     const nameEl = document.createElement('span');
     nameEl.className = 'vp-space-name';
     nameEl.textContent = state.spaceName;
 
-    titleGroup.append(chevron, spaceIcon, nameEl);
+    const chevron = document.createElement('span');
+    chevron.className = 'vp-chevron';
+    chevron.innerHTML = ICONS.chevron;
+
+    titleGroup.append(spaceIcon, nameEl, chevron);
 
     const folderCount = countAllFolders();
     const itemCount = countAllItems();
